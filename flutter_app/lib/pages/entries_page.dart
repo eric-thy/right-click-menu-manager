@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../translation.dart';
 import '../widgets/app_select.dart';
 import '../widgets/common.dart';
+import '../widgets/file_type_picker.dart';
 import '../widgets/localized_text.dart';
 import '../widgets/motion.dart';
 
@@ -90,7 +91,18 @@ class _EntriesPageState extends State<EntriesPage> {
               ),
               if (state.section == NavSection.fileTypes) ...[
                 SizedBox(width: 10),
-                _FileTypePicker(state: state),
+                FileTypeSelect(
+                  options: state.fileTypes,
+                  value: state.fileTypes.any(
+                    (item) => item.key == state.selectedFileType,
+                  )
+                      ? state.selectedFileType
+                      : (state.fileTypes.isEmpty
+                          ? ''
+                          : state.fileTypes.first.key),
+                  enabled: !state.fileTypeLoading,
+                  onChanged: state.loadFileType,
+                ),
               ],
               Spacer(),
               SearchBox(
@@ -225,39 +237,6 @@ class _EntriesPageState extends State<EntriesPage> {
     await showDialog<void>(
       context: context,
       builder: (context) => _CustomEntryDialog(state: state),
-    );
-  }
-}
-
-class _FileTypePicker extends StatelessWidget {
-  _FileTypePicker({required this.state});
-
-  final AppState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final options = state.fileTypes;
-    final selected = options.any((item) => item.key == state.selectedFileType)
-        ? state.selectedFileType
-        : (options.isEmpty ? '' : options.first.key);
-    return SizedBox(
-      width: 218,
-      child: AppSelect<String>(
-        value: selected,
-        width: 218,
-        menuWidth: 270,
-        hint: '选择文件类型',
-        enabled: !state.fileTypeLoading,
-        options: options
-            .map(
-              (option) => AppSelectOption(
-                value: option.key,
-                label: option.display,
-              ),
-            )
-            .toList(),
-        onChanged: (value) => state.loadFileType(value),
-      ),
     );
   }
 }

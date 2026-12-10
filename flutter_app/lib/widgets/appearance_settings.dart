@@ -398,6 +398,19 @@ class _ColorPickerDialog extends StatefulWidget {
 class _ColorPickerDialogState extends State<_ColorPickerDialog> {
   late HSVColor _hsv;
 
+  static const List<int> _swatches = [
+    0xFF3F6BF3,
+    0xFF7C5CFC,
+    0xFF1F9D68,
+    0xFFC47A16,
+    0xFFD35757,
+    0xFF2A9D9A,
+    0xFFE05A9B,
+    0xFFD4B106,
+    0xFF8D6E63,
+    0xFF5F6B7A,
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -410,12 +423,19 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
     return Dialog(
       backgroundColor: Colors.transparent,
       child: Container(
-        width: 360,
+        width: 380,
         padding: EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: AppColors.card,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x26000000),
+              blurRadius: 40,
+              offset: Offset(0, 12),
+            ),
+          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -433,8 +453,8 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                 ),
                 Spacer(),
                 Container(
-                  width: 34,
-                  height: 34,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
@@ -443,42 +463,193 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                 ),
               ],
             ),
-            SizedBox(height: 16),
-            _slider(
-              label: '色相',
-              value: _hsv.hue,
-              min: 0,
-              max: 360,
-              activeColor: color,
-              onChanged: (value) =>
-                  setState(() => _hsv = _hsv.withHue(value)),
+            SizedBox(height: 4),
+            Text(
+              '拖动色板选择颜色',
+              style: TextStyle(
+                fontSize: 10.5,
+                color: AppColors.textTertiary,
+              ),
             ),
-            _slider(
-              label: '饱和度',
-              value: _hsv.saturation,
-              min: 0,
-              max: 1,
-              activeColor: color,
-              onChanged: (value) =>
-                  setState(() => _hsv = _hsv.withSaturation(value)),
+            SizedBox(height: 14),
+            SizedBox(
+              height: 180,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth;
+                  final height = constraints.maxHeight;
+                  final base = HSVColor.fromAHSV(
+                    1,
+                    _hsv.hue,
+                    1,
+                    1,
+                  ).toColor();
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onPanDown: (details) =>
+                        _setSaturationValue(details.localPosition, width, height),
+                    onPanUpdate: (details) =>
+                        _setSaturationValue(details.localPosition, width, height),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(child: ColoredBox(color: base)),
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [Colors.white, Colors.transparent],
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [Colors.transparent, Colors.black],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: (_hsv.saturation * width - 8)
+                                .clamp(0.0, width - 16),
+                            top: ((1 - _hsv.value) * height - 8)
+                                .clamp(0.0, height - 16),
+                            child: Container(
+                              width: 16,
+                              height: 16,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: color,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2.5,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black45,
+                                    blurRadius: 4,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
-            _slider(
-              label: '明度',
-              value: _hsv.value,
-              min: 0,
-              max: 1,
-              activeColor: color,
-              onChanged: (value) =>
-                  setState(() => _hsv = _hsv.withValue(value)),
+            SizedBox(height: 14),
+            SizedBox(
+              height: 18,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onPanDown: (details) =>
+                        _setHue(details.localPosition.dx, width),
+                    onPanUpdate: (details) =>
+                        _setHue(details.localPosition.dx, width),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(9),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Colors.red,
+                                    Colors.yellow,
+                                    Colors.green,
+                                    Colors.cyan,
+                                    Colors.blue,
+                                    Colors.purple,
+                                    Colors.red,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: (_hsv.hue / 360 * (width - 14))
+                                .clamp(0.0, width - 14),
+                            top: 2,
+                            child: Container(
+                              width: 14,
+                              height: 14,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: color,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black38,
+                                    blurRadius: 3,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            SizedBox(height: 14),
+            Row(
+              children: [
+                Text(
+                  _hex(color),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
             ),
             SizedBox(height: 10),
-            Text(
-              _hex(color),
-              style: TextStyle(
-                fontSize: 11,
-                color: AppColors.textTertiary,
-                letterSpacing: 0.5,
-              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final value in _swatches)
+                  GestureDetector(
+                    onTap: () => setState(() {
+                      _hsv = HSVColor.fromColor(Color(value));
+                    }),
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: Color(value),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: _hsv.toColor().toARGB32() == value
+                              ? AppColors.text
+                              : Colors.transparent,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             SizedBox(height: 14),
             Row(
@@ -505,30 +676,19 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
     );
   }
 
-  Widget _slider({
-    required String label,
-    required double value,
-    required double min,
-    required double max,
-    required Color activeColor,
-    required ValueChanged<double> onChanged,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
-        ),
-        Slider(
-          value: value,
-          min: min,
-          max: max,
-          activeColor: activeColor,
-          onChanged: onChanged,
-        ),
-      ],
-    );
+  void _setSaturationValue(Offset local, double width, double height) {
+    final saturation = (local.dx / width).clamp(0.0, 1.0);
+    final value = (1 - local.dy / height).clamp(0.0, 1.0);
+    setState(() {
+      _hsv = _hsv.withSaturation(saturation).withValue(value);
+    });
+  }
+
+  void _setHue(double dx, double width) {
+    final hue = (dx / width * 360).clamp(0.0, 359.999);
+    setState(() {
+      _hsv = _hsv.withHue(hue);
+    });
   }
 
   String _hex(Color color) {
