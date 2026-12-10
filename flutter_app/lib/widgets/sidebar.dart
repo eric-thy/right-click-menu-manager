@@ -61,12 +61,7 @@ class AppSidebar extends StatelessWidget {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  collapsed ? 8 : 10,
-                  2,
-                  collapsed ? 8 : 10,
-                  10,
-                ),
+                padding: EdgeInsets.fromLTRB(10, 2, 10, 10),
                 child: _buildNav(),
               ),
             ),
@@ -190,7 +185,7 @@ class AppSidebar extends StatelessWidget {
           AnimatedPositioned(
             duration: Duration(milliseconds: 260),
             curve: Curves.easeOutCubic,
-            left: collapsed ? 1 : 2,
+            left: 2,
             top: _indicatorTop(),
             width: 3,
             height: 18,
@@ -352,7 +347,7 @@ class _NavItem extends StatelessWidget {
               child: AnimatedContainer(
                 duration: Duration(milliseconds: 190),
                 curve: Curves.easeOutCubic,
-                padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 9),
+                padding: EdgeInsets.symmetric(horizontal: 9),
                 decoration: BoxDecoration(
                   color: selected
                       ? AppColors.sidebarSelected
@@ -360,9 +355,7 @@ class _NavItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(9),
                 ),
                 child: Row(
-                  mainAxisAlignment: collapsed
-                      ? MainAxisAlignment.center
-                      : MainAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Stack(
                       clipBehavior: Clip.none,
@@ -387,9 +380,12 @@ class _NavItem extends StatelessWidget {
                           ),
                       ],
                     ),
-                    if (!collapsed) ...[
-                      SizedBox(width: 9),
-                      Expanded(
+                    SizedBox(width: 9),
+                    Expanded(
+                      child: AnimatedOpacity(
+                        duration: Duration(milliseconds: 190),
+                        curve: Curves.easeOutCubic,
+                        opacity: collapsed ? 0 : 1,
                         child: AnimatedDefaultTextStyle(
                           duration: Duration(milliseconds: 190),
                           curve: Curves.easeOutCubic,
@@ -407,28 +403,28 @@ class _NavItem extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (count != null)
-                        Container(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
+                    ),
+                    if (!collapsed && count != null)
+                      Container(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? AppColors.card.withValues(alpha: 0.7)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: Text(
+                          '$count',
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w400,
                             color: selected
-                                ? AppColors.card.withValues(alpha: 0.7)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            '$count',
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w400,
-                              color: selected
-                                  ? AppColors.textSecondary
-                                  : AppColors.textTertiary,
-                            ),
+                                ? AppColors.textSecondary
+                                : AppColors.textTertiary,
                           ),
                         ),
-                    ],
+                      ),
                   ],
                 ),
               ),
