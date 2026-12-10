@@ -35,7 +35,7 @@ class AppSettings {
     final base = (local == null || local.isEmpty)
         ? Directory.systemTemp.path
         : local;
-    return '$base${Platform.pathSeparator}RightClickMenuManagerFlutter'
+    return '$base${Platform.pathSeparator}RightClickMenuManagerData'
         '${Platform.pathSeparator}settings.json';
   }
 

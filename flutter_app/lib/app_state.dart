@@ -156,7 +156,8 @@ class AppState extends ChangeNotifier {
     busyIds.add(entry.id);
     notifyListeners();
     try {
-      final result = await backend.toggle(entry.id, !entry.enabled);
+      final targetId = _resolveToggleId(entry);
+      final result = await backend.toggle(targetId, !entry.enabled);
       if (!result.ok) {
         _toast(result.message.isEmpty ? '切换失败' : result.message, error: true);
         return ToggleOutcome.failed;
@@ -164,7 +165,11 @@ class AppState extends ChangeNotifier {
       final updated = result.scan;
       if (updated != null) {
         scan = updated;
-        _syncFileTypeEntries(updated);
+        if (section == NavSection.fileTypes) {
+          await _reloadFileType(notify: false);
+        } else {
+          _syncFileTypeEntries(updated);
+        }
       }
       _toast(!entry.enabled ? '已启用「${entry.title}」' : '已禁用「${entry.title}」');
       return ToggleOutcome.success;
@@ -175,6 +180,39 @@ class AppState extends ChangeNotifier {
       busyIds.remove(entry.id);
       notifyListeners();
     }
+  }
+
+  String _resolveToggleId(MenuEntry entry) {
+    if (!entry.id.startsWith('filetype:')) return entry.id;
+    final candidates = allEntries
+        .where((item) => !item.id.startsWith('filetype:'))
+        .toList(growable: false);
+    MenuEntry? match;
+    if (entry.clsid.isNotEmpty) {
+      for (final item in candidates) {
+        if (item.clsid.isNotEmpty && item.clsid == entry.clsid) {
+          match = item;
+          break;
+        }
+      }
+    }
+    if (match == null && entry.technicalPath.isNotEmpty) {
+      for (final item in candidates) {
+        if (item.technicalPath == entry.technicalPath) {
+          match = item;
+          break;
+        }
+      }
+    }
+    if (match == null && entry.command.isNotEmpty) {
+      for (final item in candidates) {
+        if (item.command == entry.command && item.title == entry.title) {
+          match = item;
+          break;
+        }
+      }
+    }
+    return match?.id ?? entry.id;
   }
 
   void _syncFileTypeEntries(ScanData updated) {
@@ -207,6 +245,9 @@ class AppState extends ChangeNotifier {
       }
       final updated = result.scan;
       if (updated != null) scan = updated;
+      if (section == NavSection.fileTypes) {
+        await _reloadFileType(notify: false);
+      }
       _toast(result.message.isEmpty ? successMessage : result.message);
       return true;
     } catch (error) {
@@ -249,6 +290,9 @@ class AppState extends ChangeNotifier {
       }
       final updated = result.scan;
       if (updated != null) scan = updated;
+      if (section == NavSection.fileTypes) {
+        await _reloadFileType(notify: false);
+      }
       _toast(classic ? '已切换为经典右键菜单' : '已切换为 Win11 现代右键菜单');
       return true;
     } catch (error) {
@@ -400,6 +444,7 @@ class AppState extends ChangeNotifier {
         channel: settings.updateChannel,
       );
       if (info == null) {
+        availableUpdate = null;
         if (!silent) _toast('没有找到可用的发布版本');
         return;
       }

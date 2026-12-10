@@ -14,7 +14,6 @@ public static class HelperMain
     [STAThread]
     public static int Main(string[] args)
     {
-        DebugLog("start args=" + string.Join("|", args));
         string output = null;
         var response = new Dictionary<string, object>();
         response["ok"] = false;
@@ -70,6 +69,15 @@ public static class HelperMain
                     if (string.IsNullOrEmpty(id)) throw new InvalidOperationException("missing --id");
                     var scan = Scanner.ScanAll(false, null);
                     MenuEntry entry = scan.Entries.FirstOrDefault(delegate(MenuEntry e) { return string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase); });
+                    if (entry == null && id.StartsWith("filetype:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string[] parts = id.Split(new char[] { ':' }, 3);
+                        if (parts.Length >= 2)
+                        {
+                            var fileEntries = Scanner.ScanFileType(parts[1], scan.Entries, scan.Warnings, false);
+                            entry = fileEntries.FirstOrDefault(delegate(MenuEntry e) { return string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase); });
+                        }
+                    }
                     if (entry == null) throw new InvalidOperationException("menu entry not found: " + id);
                     OperationResult result = Manager.Toggle(entry, enable);
                     if (!result.Success)
@@ -163,6 +171,9 @@ public static class HelperMain
                 case "restart-explorer":
                 {
                     Manager.RestartExplorer();
+                    System.Threading.Thread.Sleep(800);
+                    if (Process.GetProcessesByName("explorer").Length == 0)
+                        throw new InvalidOperationException("Explorer did not restart");
                     response["message"] = "Explorer restarted";
                     response["ok"] = true;
                     break;
@@ -190,31 +201,15 @@ public static class HelperMain
 
         try
         {
-            DebugLog("writing output=" + (output ?? "<null>"));
             var serializer = new JavaScriptSerializer();
             serializer.MaxJsonLength = 8 * 1024 * 1024;
             File.WriteAllText(output, serializer.Serialize(response), new UTF8Encoding(false));
-            DebugLog("wrote output");
-        }
-        catch (Exception ex)
-        {
-            DebugLog("write failed: " + ex);
-        }
-        DebugLog("returning");
-        return Convert.ToBoolean(response["ok"]) ? 0 : 1;
-    }
-
-    private static void DebugLog(string message)
-    {
-        try
-        {
-            File.AppendAllText(Path.Combine(Path.GetTempPath(), "cmm_helper_debug.log"),
-                DateTime.Now.ToString("HH:mm:ss.fff") + " " + message + Environment.NewLine,
-                new UTF8Encoding(false));
         }
         catch
         {
+            return 2;
         }
+        return Convert.ToBoolean(response["ok"]) ? 0 : 1;
     }
 
     private static void AddScan(Dictionary<string, object> response, ScanResult scan)

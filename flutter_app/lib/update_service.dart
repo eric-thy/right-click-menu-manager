@@ -35,10 +35,11 @@ class UpdateService {
       final request = await client.getUrl(uri);
       request.headers.set(
         HttpHeaders.userAgentHeader,
-        'RightClickMenuManager/$appVersion (Flutter; Windows)',
+        'RightClickMenuManager/$appVersion (Windows)',
       );
       request.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
       final response = await request.close().timeout(const Duration(seconds: 15));
+      if (response.statusCode == HttpStatus.notFound) return null;
       if (response.statusCode != HttpStatus.ok) {
         throw HttpException('GitHub API HTTP ${response.statusCode}');
       }
@@ -47,7 +48,9 @@ class UpdateService {
       dynamic selected;
       if (decoded is List) {
         for (final item in decoded) {
-          if (item is Map && item['draft'] != true) {
+          if (item is Map &&
+              item['draft'] != true &&
+              (channel != 'preview' || item['prerelease'] == true)) {
             selected = item;
             break;
           }

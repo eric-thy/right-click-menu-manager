@@ -40,6 +40,17 @@ jobs:
       - name: Build release
         run: flutter build windows --release
 
+      - name: Verify x64 bundle
+        shell: pwsh
+        run: |
+          $dir = 'build/windows/x64/runner/Release'
+          $exe = Join-Path $dir 'right_click_menu_manager.exe'
+          if (-not (Test-Path $exe)) { throw 'Missing x64 executable' }
+          if (-not (Test-Path (Join-Path $dir 'cmm_helper.exe'))) { throw 'Missing bundled helper' }
+          $bytes = [IO.File]::ReadAllBytes($exe)
+          $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
+          if ($machine -ne 0x8664) { throw ('Unexpected x64 PE machine: 0x{0:X4}' -f $machine) }
+
       - name: Upload x64 review build
         uses: actions/upload-artifact@v4
         with:
@@ -84,6 +95,17 @@ jobs:
 
       - name: Build ARM64 release
         run: flutter build windows --release
+
+      - name: Verify ARM64 bundle
+        shell: pwsh
+        run: |
+          $dir = 'build/windows/arm64/runner/Release'
+          $exe = Join-Path $dir 'right_click_menu_manager.exe'
+          if (-not (Test-Path $exe)) { throw 'Missing ARM64 executable' }
+          if (-not (Test-Path (Join-Path $dir 'cmm_helper.exe'))) { throw 'Missing bundled helper' }
+          $bytes = [IO.File]::ReadAllBytes($exe)
+          $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
+          if ($machine -ne 0xAA64) { throw ('Unexpected ARM64 PE machine: 0x{0:X4}' -f $machine) }
 
       - name: Upload ARM64 review build
         uses: actions/upload-artifact@v4

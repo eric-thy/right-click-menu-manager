@@ -49,9 +49,9 @@ build\windows\arm64\runner\Release\right_click_menu_manager.exe
 ## 后端组件
 
 `assets/backend/cmm_helper.exe` 是从 `backend/` 中的 C# 扫描/管理逻辑编译的
-无界面组件。Flutter 启动时把它释放到本地数据目录，通过 JSON 文件调用。
+无界面组件，构建时由 CMake 放到主程序同目录；Flutter 通过 JSON 文件调用。
 这样保留了现代菜单 COM 标题解析、注册表扫描和可逆日志的既有实现。
-后端源码也随目录提供；不包含原 WPF 界面。
+后端源码和 `backend/build_helper.ps1` 也随目录提供；不包含原 WPF 界面。
 
 ## 签名说明
 

@@ -94,7 +94,7 @@ class BackendService {
     final localAppData = Platform.environment['LOCALAPPDATA'];
     if (localAppData != null && localAppData.isNotEmpty) {
       candidates.add(Directory(
-        '$localAppData${Platform.pathSeparator}RightClickMenuManagerFlutter'
+        '$localAppData${Platform.pathSeparator}RightClickMenuManagerData'
         '${Platform.pathSeparator}backend',
       ));
     }
@@ -102,7 +102,7 @@ class BackendService {
         Platform.environment['TMP'] ??
         Directory.systemTemp.path;
     candidates.add(Directory(
-      '$temp${Platform.pathSeparator}RightClickMenuManagerFlutter'
+      '$temp${Platform.pathSeparator}RightClickMenuManagerData'
       '${Platform.pathSeparator}backend',
     ));
 
@@ -142,7 +142,7 @@ class BackendService {
           Platform.environment['TMP'] ??
           Directory.systemTemp.path;
       final fallback = Directory(
-        '$temp${Platform.pathSeparator}RightClickMenuManagerFlutter'
+        '$temp${Platform.pathSeparator}RightClickMenuManagerData'
         '${Platform.pathSeparator}backend',
       );
       if (fallback.path == _workDir?.path) rethrow;

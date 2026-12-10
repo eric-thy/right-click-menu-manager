@@ -106,6 +106,10 @@ class AppTheme {
             fontWeight: FontWeight.w500,
             letterSpacing: 0.2,
           ),
+        )
+        .apply(
+          bodyColor: AppColors.text,
+          displayColor: AppColors.text,
         );
 
     return base.copyWith(
