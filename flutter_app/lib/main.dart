@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'widgets/localized_text.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:window_manager/legacy.dart';
 
 import 'app_state.dart';
@@ -20,11 +22,11 @@ Future<void> main() async {
   if (Platform.isWindows) {
     try {
       await windowManager.ensureInitialized();
-      const options = WindowOptions(
+      final options = WindowOptions(
         size: Size(1280, 820),
         minimumSize: Size(1080, 700),
         center: true,
-        backgroundColor: const Color(0xFFF2F3F5),
+        backgroundColor: Color(0xFFF2F3F5),
         titleBarStyle: TitleBarStyle.hidden,
         title: '右键菜单管理器',
       );
@@ -36,39 +38,99 @@ Future<void> main() async {
       );
     } catch (_) {}
   }
-  runApp(const RightClickMenuManagerApp());
+  runApp(RightClickMenuManagerApp());
 }
 
-class RightClickMenuManagerApp extends StatelessWidget {
-  const RightClickMenuManagerApp({super.key});
+class RightClickMenuManagerApp extends StatefulWidget {
+  RightClickMenuManagerApp({super.key});
+
+  @override
+  State<RightClickMenuManagerApp> createState() =>
+      _RightClickMenuManagerAppState();
+}
+
+class _RightClickMenuManagerAppState extends State<RightClickMenuManagerApp>
+    with WidgetsBindingObserver {
+  final AppState _state = AppState();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _state.initialize();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _state.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (_state.settings.themeMode == 'system') setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '右键菜单管理器',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      home: const AppShell(),
+    return AnimatedBuilder(
+      animation: _state,
+      builder: (context, _) {
+        final settings = _state.settings;
+        final platformDark =
+            WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.dark;
+        final dark = settings.themeMode == 'dark' ||
+            (settings.themeMode == 'system' && platformDark);
+        final locale = switch (settings.language) {
+          'zh' => const Locale('zh', 'CN'),
+          'en' => const Locale('en'),
+          _ => null,
+        };
+        return MaterialApp(
+          title: '右键菜单管理器',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(
+            dark: dark,
+            accent: Color(settings.accentColor),
+            fontFamily: settings.fontFamily,
+          ),
+          locale: locale,
+          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localeResolutionCallback: (locale, supportedLocales) {
+            if (locale?.languageCode == 'zh') return const Locale('zh', 'CN');
+            return const Locale('en');
+          },
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(
+                textScaler: TextScaler.linear(settings.textScale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: AppShell(state: _state),
+        );
+      },
     );
   }
 }
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  AppShell({super.key, required this.state});
+
+  final AppState state;
 
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends State<AppShell> {
-  final AppState _state = AppState();
+  AppState get _state => widget.state;
   int _lastToast = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _state.initialize();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,13 +143,17 @@ class _AppShellState extends State<AppShell> {
             children: [
               Column(
                 children: [
-                  const AppTitleBar(),
+                  AppTitleBar(),
                   Expanded(
                     child: Row(
                       children: [
                         AppSidebar(
                           state: _state,
                           onSelect: _state.selectSection,
+                          collapsed: _state.settings.sidebarCollapsed,
+                          onToggle: () => _state.setSidebarCollapsed(
+                            !_state.settings.sidebarCollapsed,
+                          ),
                         ),
                         Expanded(
                           child: Container(
@@ -95,7 +161,7 @@ class _AppShellState extends State<AppShell> {
                             child: Column(
                               children: [
                                 if (_state.refreshing)
-                                  const LinearProgressIndicator(
+                                  LinearProgressIndicator(
                                     minHeight: 2,
                                     backgroundColor: Colors.transparent,
                                   ),
@@ -112,8 +178,8 @@ class _AppShellState extends State<AppShell> {
               if (_state.busyGlobal)
                 Positioned.fill(
                   child: Container(
-                    color: const Color(0x2B000000),
-                    child: const Center(
+                    color: Color(0x2B000000),
+                    child: Center(
                       child: _BusyCard(),
                     ),
                   ),
@@ -129,7 +195,7 @@ class _AppShellState extends State<AppShell> {
     late final Widget view;
     late final String key;
     if (_state.isLoading) {
-      view = const _LoadingView();
+      view = _LoadingView();
       key = 'loading';
     } else if (_state.fatalError != null && _state.scan == null) {
       view = _FatalView(message: _state.fatalError!, onRetry: _state.refresh);
@@ -161,7 +227,7 @@ class _AppShellState extends State<AppShell> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            backgroundColor: error ? const Color(0xFF8F3D3D) : null,
+            backgroundColor: error ? Color(0xFF8F3D3D) : null,
             content: Text(message),
             duration: Duration(seconds: error ? 5 : 3),
           ),
@@ -171,7 +237,7 @@ class _AppShellState extends State<AppShell> {
 }
 
 class _LoadingView extends StatelessWidget {
-  const _LoadingView();
+  _LoadingView();
 
   @override
   Widget build(BuildContext context) {
@@ -182,11 +248,11 @@ class _LoadingView extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            padding: const EdgeInsets.all(7),
+            padding: EdgeInsets.all(7),
             decoration: BoxDecoration(
               color: AppColors.card,
               borderRadius: BorderRadius.circular(19),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
                   color: Color(0x10000000),
                   blurRadius: 24,
@@ -196,14 +262,14 @@ class _LoadingView extends StatelessWidget {
             ),
             child: Image.asset('assets/app.png', fit: BoxFit.contain),
           ),
-          const SizedBox(height: 18),
-          const SizedBox(
+          SizedBox(height: 18),
+          SizedBox(
             width: 18,
             height: 18,
             child: CircularProgressIndicator(strokeWidth: 2.2),
           ),
-          const SizedBox(height: 12),
-          const Text(
+          SizedBox(height: 12),
+          Text(
             '正在扫描右键菜单…',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
@@ -214,7 +280,7 @@ class _LoadingView extends StatelessWidget {
 }
 
 class _FatalView extends StatelessWidget {
-  const _FatalView({required this.message, required this.onRetry});
+  _FatalView({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -224,7 +290,7 @@ class _FatalView extends StatelessWidget {
     return Center(
       child: Container(
         width: 520,
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: AppColors.card,
           borderRadius: BorderRadius.circular(18),
@@ -243,14 +309,14 @@ class _FatalView extends StatelessWidget {
                     color: AppColors.redSoft,
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.error_outline_rounded,
                     size: 19,
                     color: AppColors.red,
                   ),
                 ),
-                const SizedBox(width: 11),
-                const Text(
+                SizedBox(width: 11),
+                Text(
                   '扫描组件没有启动',
                   style: TextStyle(
                     fontSize: 15,
@@ -260,21 +326,21 @@ class _FatalView extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             SelectableText(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 height: 1.55,
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18),
             Row(
               children: [
                 FilledButton(
                   onPressed: onRetry,
-                  child: const Text('重试'),
+                  child: Text('重试'),
                 ),
               ],
             ),
@@ -286,16 +352,16 @@ class _FatalView extends StatelessWidget {
 }
 
 class _BusyCard extends StatelessWidget {
-  const _BusyCard();
+  _BusyCard();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
             color: Color(0x1F000000),
             blurRadius: 30,
@@ -303,7 +369,7 @@ class _BusyCard extends StatelessWidget {
           ),
         ],
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(

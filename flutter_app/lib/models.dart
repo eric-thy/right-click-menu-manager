@@ -21,7 +21,7 @@ enum NavSection {
 }
 
 class SectionSpec {
-  const SectionSpec({
+  SectionSpec({
     required this.section,
     required this.label,
     required this.title,
@@ -43,7 +43,7 @@ class SectionSpec {
       section != NavSection.about;
 }
 
-const Map<NavSection, SectionSpec> sectionSpecs = {
+Map<NavSection, SectionSpec> sectionSpecs = {
   NavSection.dashboard: SectionSpec(
     section: NavSection.dashboard,
     label: '仪表盘',
@@ -185,7 +185,7 @@ const Map<NavSection, SectionSpec> sectionSpecs = {
 enum EntryFilter { all, enabled, disabled }
 
 class DetailRow {
-  const DetailRow({required this.label, required this.value});
+  DetailRow({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -199,7 +199,7 @@ class DetailRow {
 }
 
 class MenuEntry {
-  const MenuEntry({
+  MenuEntry({
     required this.id,
     required this.title,
     required this.subtitle,
@@ -260,7 +260,7 @@ class MenuEntry {
       if (value is List) {
         return value.map((item) => item.toString()).toList(growable: false);
       }
-      return const <String>[];
+      return <String>[];
     }
 
     return MenuEntry(
@@ -296,7 +296,7 @@ class MenuEntry {
                     item.map((key, value) => MapEntry(key.toString(), value)),
                   ))
               .toList(growable: false)
-          : const <DetailRow>[],
+          : <DetailRow>[],
     );
   }
 
@@ -394,7 +394,7 @@ class MenuEntry {
 }
 
 class FileTypeOption {
-  const FileTypeOption({
+  FileTypeOption({
     required this.key,
     required this.display,
     required this.description,
@@ -414,7 +414,7 @@ class FileTypeOption {
 }
 
 class HistoryItem {
-  const HistoryItem({
+  HistoryItem({
     required this.description,
     required this.time,
     required this.status,
@@ -437,7 +437,7 @@ class HistoryItem {
 }
 
 class ScanData {
-  const ScanData({
+  ScanData({
     required this.entries,
     required this.fileTypes,
     required this.history,
@@ -480,7 +480,7 @@ class ScanData {
           ? (json['warnings'] as List)
               .map((item) => item.toString())
               .toList(growable: false)
-          : const <String>[],
+          : <String>[],
     );
   }
 

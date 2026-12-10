@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 
 class Motion {
-  static const Duration fast = Duration(milliseconds: 110);
-  static const Duration normal = Duration(milliseconds: 220);
-  static const Duration slow = Duration(milliseconds: 340);
+  static Duration fast = Duration(milliseconds: 110);
+  static Duration normal = Duration(milliseconds: 220);
+  static Duration slow = Duration(milliseconds: 340);
 
-  static const Curve pressIn = Curves.easeOutCubic;
-  static const Curve springOut = Curves.easeOutBack;
-  static const Curve smooth = Curves.easeOutCubic;
+  static Curve pressIn = Curves.easeOutCubic;
+  static Curve springOut = Curves.easeOutBack;
+  static Curve smooth = Curves.easeOutCubic;
 }
 
 /// Scales its child on pointer down and springs back on release while leaving
 /// the actual tap handling to the wrapped button. This gives every normal
 /// Material button a soft, tactile response without replacing it.
 class PressableScale extends StatefulWidget {
-  const PressableScale({
+  PressableScale({
     super.key,
     required this.child,
     this.enabled = true,
@@ -50,7 +50,7 @@ class _PressableScaleState extends State<PressableScale> {
       onPointerCancel: (_) => _onUp(),
       child: AnimatedScale(
         scale: _down ? widget.pressedScale : 1,
-        duration: _down ? Motion.fast : const Duration(milliseconds: 320),
+        duration: _down ? Motion.fast : Duration(milliseconds: 320),
         curve: _down ? Motion.pressIn : Motion.springOut,
         child: widget.child,
       ),
@@ -60,7 +60,7 @@ class _PressableScaleState extends State<PressableScale> {
 
 /// A hover-aware surface used by list rows and compact cards.
 class HoverSurface extends StatefulWidget {
-  const HoverSurface({
+  HoverSurface({
     super.key,
     required this.child,
     this.onTap,
@@ -105,15 +105,15 @@ class _HoverSurfaceState extends State<HoverSurface> {
 
 /// Fade + subtle upward slide used whenever the main content swaps.
 class SmoothSwitcher extends StatelessWidget {
-  const SmoothSwitcher({super.key, required this.child});
+  SmoothSwitcher({super.key, required this.child});
 
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 260),
-      reverseDuration: const Duration(milliseconds: 160),
+      duration: Duration(milliseconds: 260),
+      reverseDuration: Duration(milliseconds: 160),
       switchInCurve: Motion.smooth,
       switchOutCurve: Curves.easeInCubic,
       layoutBuilder: (currentChild, previousChildren) {
@@ -135,7 +135,7 @@ class SmoothSwitcher extends StatelessWidget {
           opacity: curved,
           child: SlideTransition(
             position: Tween<Offset>(
-              begin: const Offset(0, 0.012),
+              begin: Offset(0, 0.012),
               end: Offset.zero,
             ).animate(curved),
             child: child,

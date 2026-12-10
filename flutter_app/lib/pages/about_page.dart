@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../widgets/localized_text.dart';
 
 import '../app_state.dart';
 import '../constants.dart';
@@ -10,7 +11,7 @@ import '../widgets/motion.dart';
 import 'settings_page.dart';
 
 class AboutPage extends StatelessWidget {
-  const AboutPage({super.key, required this.state});
+  AboutPage({super.key, required this.state});
 
   final AppState state;
 
@@ -18,10 +19,10 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final update = state.availableUpdate;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+      padding: EdgeInsets.fromLTRB(24, 20, 24, 24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: BoxConstraints(maxWidth: 720),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -30,26 +31,26 @@ class AboutPage extends StatelessWidget {
                   _BackButton(
                     onTap: () => state.selectSection(NavSection.dashboard),
                   ),
-                  const SizedBox(width: 13),
+                  SizedBox(width: 13),
                   Text(
                     '关于',
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               Center(
                 child: Column(
                   children: [
                     Container(
                       width: 92,
                       height: 92,
-                      padding: const EdgeInsets.all(9),
+                      padding: EdgeInsets.all(9),
                       decoration: BoxDecoration(
                         color: AppColors.card,
                         borderRadius: BorderRadius.circular(25),
                         border: Border.all(color: AppColors.border),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
                             color: Color(0x12000000),
                             blurRadius: 24,
@@ -59,8 +60,8 @@ class AboutPage extends StatelessWidget {
                       ),
                       child: Image.asset('assets/app.png', fit: BoxFit.contain),
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
+                    SizedBox(height: 12),
+                    Text(
                       appName,
                       style: TextStyle(
                         fontSize: 21,
@@ -70,12 +71,12 @@ class AboutPage extends StatelessWidget {
                         color: AppColors.text,
                       ),
                     ),
-                    const SizedBox(height: 9),
+                    SizedBox(height: 9),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 4,
                           ),
@@ -85,36 +86,36 @@ class AboutPage extends StatelessWidget {
                           ),
                           child: Text(
                             'v$appVersion',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 7),
+                        SizedBox(width: 7),
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF0F2F5),
+                            color: AppColors.cardMuted,
                             borderRadius: BorderRadius.circular(7),
                           ),
-                          child: const Text(
+                          child: Text(
                             appLicense,
                             style: TextStyle(
                               fontSize: 10.5,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w400,
                               color: AppColors.textSecondary,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
+                    SizedBox(height: 10),
+                    Text(
                       'Windows 11 右键菜单管理工具，\n简单、可逆、无广告。',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -123,24 +124,24 @@ class AboutPage extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14),
                     PressableScale(
                       child: OutlinedButton.icon(
                         onPressed: state.checkingUpdate
                             ? null
                             : () => _checkUpdate(context),
                         icon: state.checkingUpdate
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 15,
                                 height: 15,
                                 child:
                                     CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : const Icon(Icons.refresh_rounded, size: 16),
+                            : Icon(Icons.refresh_rounded, size: 16),
                         label:
                             Text(state.checkingUpdate ? '正在检查…' : '检查更新'),
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 15,
                             vertical: 10,
                           ),
@@ -148,14 +149,14 @@ class AboutPage extends StatelessWidget {
                       ),
                     ),
                     if (update != null) ...[
-                      const SizedBox(height: 9),
+                      SizedBox(height: 9),
                       GestureDetector(
                         onTap: () => _showUpdate(context, update),
                         child: Text(
                           '发现新版本 ${update.tag}，查看详情',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10.5,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w400,
                             color: AppColors.accent,
                           ),
                         ),
@@ -164,10 +165,10 @@ class AboutPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              const SectionLabel('更新'),
+              SizedBox(height: 20),
+              SectionLabel('更新'),
               SurfaceCard(
-                padding: const EdgeInsets.all(6),
+                padding: EdgeInsets.all(6),
                 child: Column(
                   children: [
                     _AboutRow(
@@ -184,7 +185,7 @@ class AboutPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Divider(height: 1, indent: 54, endIndent: 12),
+                    Divider(height: 1, indent: 54, endIndent: 12),
                     _AboutRow(
                       icon: Icons.alt_route_rounded,
                       iconColor: AppColors.purple,
@@ -198,9 +199,9 @@ class AboutPage extends StatelessWidget {
                         color: AppColors.card,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
-                          side: const BorderSide(color: AppColors.border),
+                          side: BorderSide(color: AppColors.border),
                         ),
-                        itemBuilder: (context) => const [
+                        itemBuilder: (context) => [
                           PopupMenuItem(value: 'stable', child: Text('正式版')),
                           PopupMenuItem(value: 'preview', child: Text('预览版')),
                         ],
@@ -211,13 +212,13 @@ class AboutPage extends StatelessWidget {
                               state.settings.updateChannel == 'preview'
                                   ? '预览版'
                                   : '正式版',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            const SizedBox(width: 3),
-                            const Icon(
+                            SizedBox(width: 3),
+                            Icon(
                               Icons.unfold_more_rounded,
                               size: 14,
                               color: AppColors.textTertiary,
@@ -229,10 +230,10 @@ class AboutPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
-              const SectionLabel('更多'),
+              SizedBox(height: 18),
+              SectionLabel('更多'),
               SurfaceCard(
-                padding: const EdgeInsets.all(6),
+                padding: EdgeInsets.all(6),
                 child: Column(
                   children: [
                     _LinkRow(
@@ -243,7 +244,7 @@ class AboutPage extends StatelessWidget {
                       subtitle: repoUrl,
                       onTap: () => state.openExternal(repoUrl),
                     ),
-                    const Divider(height: 1, indent: 54, endIndent: 12),
+                    Divider(height: 1, indent: 54, endIndent: 12),
                     _LinkRow(
                       icon: Icons.bug_report_outlined,
                       color: AppColors.amber,
@@ -252,7 +253,7 @@ class AboutPage extends StatelessWidget {
                       subtitle: '提交 issue 或功能建议',
                       onTap: () => state.openExternal(issuesUrl),
                     ),
-                    const Divider(height: 1, indent: 54, endIndent: 12),
+                    Divider(height: 1, indent: 54, endIndent: 12),
                     _LinkRow(
                       icon: Icons.verified_user_outlined,
                       color: AppColors.green,
@@ -261,7 +262,7 @@ class AboutPage extends StatelessWidget {
                       subtitle: 'SignPath Foundation 开源签名',
                       onTap: () => state.openExternal(codeSigningUrl),
                     ),
-                    const Divider(height: 1, indent: 54, endIndent: 12),
+                    Divider(height: 1, indent: 54, endIndent: 12),
                     _LinkRow(
                       icon: Icons.privacy_tip_outlined,
                       color: AppColors.teal,
@@ -273,18 +274,18 @@ class AboutPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               Center(
                 child: Text(
                   '$appName  ·  Windows  ·  $appLicense',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     color: AppColors.textTertiary,
                   ),
                 ),
               ),
-              const SizedBox(height: 5),
-              const Center(
+              SizedBox(height: 5),
+              Center(
                 child: Text(
                   '本工具不是 Microsoft 官方产品。',
                   style: TextStyle(fontSize: 9.5, color: AppColors.textTertiary),
@@ -318,7 +319,7 @@ class AboutPage extends StatelessWidget {
 }
 
 class _BackButton extends StatelessWidget {
-  const _BackButton({required this.onTap});
+  _BackButton({required this.onTap});
 
   final VoidCallback onTap;
 
@@ -328,13 +329,13 @@ class _BackButton extends StatelessWidget {
       pressedScale: 0.93,
       child: Material(
         color: AppColors.card,
-        shape: const CircleBorder(
+        shape: CircleBorder(
           side: BorderSide(color: AppColors.border),
         ),
         child: InkWell(
           onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: const SizedBox(
+          customBorder: CircleBorder(),
+          child: SizedBox(
             width: 36,
             height: 36,
             child: Icon(
@@ -350,7 +351,7 @@ class _BackButton extends StatelessWidget {
 }
 
 class _AboutRow extends StatelessWidget {
-  const _AboutRow({
+  _AboutRow({
     required this.icon,
     required this.iconColor,
     required this.iconBackground,
@@ -369,7 +370,7 @@ class _AboutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(13, 11, 12, 11),
+      padding: EdgeInsets.fromLTRB(13, 11, 12, 11),
       child: Row(
         children: [
           Container(
@@ -381,23 +382,23 @@ class _AboutRow extends StatelessWidget {
             ),
             child: Icon(icon, size: 15, color: iconColor),
           ),
-          const SizedBox(width: 11),
+          SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.text,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 9.5,
                     color: AppColors.textTertiary,
                   ),
@@ -405,7 +406,7 @@ class _AboutRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           trailing,
         ],
       ),
@@ -414,7 +415,7 @@ class _AboutRow extends StatelessWidget {
 }
 
 class _LinkRow extends StatelessWidget {
-  const _LinkRow({
+  _LinkRow({
     required this.icon,
     required this.color,
     required this.background,
@@ -440,9 +441,9 @@ class _LinkRow extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
-          hoverColor: const Color(0xFFF5F6F8),
+          hoverColor: AppColors.cardMuted,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(13, 10, 12, 10),
+            padding: EdgeInsets.fromLTRB(13, 10, 12, 10),
             child: Row(
               children: [
                 Container(
@@ -454,25 +455,25 @@ class _LinkRow extends StatelessWidget {
                   ),
                   child: Icon(icon, size: 15, color: color),
                 ),
-                const SizedBox(width: 11),
+                SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppColors.text,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      SizedBox(height: 2),
                       Text(
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 9.5,
                           color: AppColors.textTertiary,
                         ),
@@ -480,7 +481,7 @@ class _LinkRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.open_in_new_rounded,
                   size: 14,
                   color: AppColors.textTertiary,

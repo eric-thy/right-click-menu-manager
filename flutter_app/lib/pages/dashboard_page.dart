@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../widgets/localized_text.dart';
 
 import '../app_state.dart';
 import '../models.dart';
@@ -7,7 +8,7 @@ import '../widgets/common.dart';
 import '../widgets/motion.dart';
 
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key, required this.state});
+  DashboardPage({super.key, required this.state});
 
   final AppState state;
 
@@ -15,10 +16,10 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scan = state.scan;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+      padding: EdgeInsets.fromLTRB(24, 20, 24, 24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1120),
+          constraints: BoxConstraints(maxWidth: 1120),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -34,7 +35,7 @@ class DashboardPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final cardWidth = ((constraints.maxWidth - 30) / 4)
@@ -94,7 +95,7 @@ class DashboardPage extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -103,11 +104,11 @@ class DashboardPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SectionLabel('最近更改'),
+                        SectionLabel('最近更改'),
                         SurfaceCard(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          padding: EdgeInsets.symmetric(vertical: 4),
                           child: state.history.isEmpty
-                              ? const _EmptyHistory()
+                              ? _EmptyHistory()
                               : Column(
                                   children: [
                                     for (var i = 0;
@@ -125,15 +126,15 @@ class DashboardPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     flex: 2,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SectionLabel('快捷入口'),
+                        SectionLabel('快捷入口'),
                         SurfaceCard(
-                          padding: const EdgeInsets.all(12),
+                          padding: EdgeInsets.all(12),
                           child: Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -188,10 +189,10 @@ class DashboardPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              const SectionLabel('安全与可逆性'),
+              SizedBox(height: 20),
+              SectionLabel('安全与可逆性'),
               SurfaceCard(
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(18),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -202,18 +203,18 @@ class DashboardPage extends StatelessWidget {
                         color: AppColors.greenSoft,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.verified_user_outlined,
                         size: 20,
                         color: AppColors.green,
                       ),
                     ),
-                    const SizedBox(width: 13),
+                    SizedBox(width: 13),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             '每一项修改都被记录，可以撤销或全部恢复',
                             style: TextStyle(
                               fontSize: 12.5,
@@ -221,11 +222,11 @@ class DashboardPage extends StatelessWidget {
                               color: AppColors.text,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4),
                           Text(
                             '当前有 ${state.scan?.activeChanges ?? 0} 项由本工具记录的修改。'
                             ' 不删除原命令，不卸载软件，不修改默认应用关联。',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               height: 1.55,
                               color: AppColors.textSecondary,
@@ -234,18 +235,18 @@ class DashboardPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     PressableScale(
                       child: TextButton(
                         onPressed: () =>
                             state.selectSection(NavSection.settings),
-                        child: const Text('查看备份'),
+                        child: Text('查看备份'),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               Text(
                 '本工具专注于右键菜单注册项。系统级项目将以锁标识，提升管理员权限后可修改。',
                 style: TextStyle(
@@ -263,7 +264,7 @@ class DashboardPage extends StatelessWidget {
 }
 
 class _HistoryRow extends StatelessWidget {
-  const _HistoryRow({required this.item, required this.showDivider});
+  _HistoryRow({required this.item, required this.showDivider});
 
   final HistoryItem item;
   final bool showDivider;
@@ -273,7 +274,7 @@ class _HistoryRow extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          padding: EdgeInsets.fromLTRB(14, 10, 14, 10),
           child: Row(
             children: [
               Container(
@@ -281,7 +282,7 @@ class _HistoryRow extends StatelessWidget {
                 height: 28,
                 decoration: BoxDecoration(
                   color: item.undone
-                      ? const Color(0xFFF1F2F4)
+                      ? AppColors.cardMuted
                       : AppColors.accentSoft,
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -295,7 +296,7 @@ class _HistoryRow extends StatelessWidget {
                       : AppColors.accent,
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,16 +305,16 @@ class _HistoryRow extends StatelessWidget {
                       item.description,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                         color: AppColors.text,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       '${item.time}  ·  ${item.status}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
                         color: AppColors.textTertiary,
                       ),
@@ -325,18 +326,18 @@ class _HistoryRow extends StatelessWidget {
           ),
         ),
         if (showDivider)
-          const Divider(height: 1, indent: 54, endIndent: 16),
+          Divider(height: 1, indent: 54, endIndent: 16),
       ],
     );
   }
 }
 
 class _EmptyHistory extends StatelessWidget {
-  const _EmptyHistory();
+  _EmptyHistory();
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.symmetric(horizontal: 18, vertical: 20),
       child: Row(
         children: [
@@ -353,7 +354,7 @@ class _EmptyHistory extends StatelessWidget {
 }
 
 class _QuickChip extends StatelessWidget {
-  const _QuickChip({
+  _QuickChip({
     required this.icon,
     required this.label,
     required this.onTap,
@@ -368,23 +369,23 @@ class _QuickChip extends StatelessWidget {
     return PressableScale(
       pressedScale: 0.96,
       child: Material(
-        color: const Color(0xFFF5F6F8),
+        color: AppColors.cardMuted,
         borderRadius: BorderRadius.circular(9),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(9),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, size: 14, color: AppColors.textSecondary),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                     color: AppColors.textSecondary,
                   ),
                 ),

@@ -1,15 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../widgets/localized_text.dart';
 
 import '../app_state.dart';
 import '../constants.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../update_service.dart';
+import '../widgets/appearance_settings.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.state});
+  SettingsPage({super.key, required this.state});
 
   final AppState state;
 
@@ -18,10 +20,10 @@ class SettingsPage extends StatelessWidget {
     final elevated = state.elevated;
     final classic = state.scan?.classicMenu == true;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+      padding: EdgeInsets.fromLTRB(24, 20, 24, 24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 860),
+          constraints: BoxConstraints(maxWidth: 860),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -37,8 +39,10 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              const SectionLabel('权限'),
+              SizedBox(height: 16),
+              AppearanceSettings(state: state),
+              SizedBox(height: 16),
+              SectionLabel('权限'),
               SurfaceCard(
                 child: _SettingsRow(
                   icon: elevated
@@ -46,7 +50,7 @@ class SettingsPage extends StatelessWidget {
                       : Icons.shield_outlined,
                   iconColor: elevated ? AppColors.green : AppColors.textSecondary,
                   iconBackground:
-                      elevated ? AppColors.greenSoft : const Color(0xFFF0F2F5),
+                      elevated ? AppColors.greenSoft : AppColors.cardMuted,
                   title: elevated ? '管理员权限' : '标准权限',
                   subtitle: elevated
                       ? '可以修改 HKLM、全用户发送到等系统级项目'
@@ -59,31 +63,31 @@ class SettingsPage extends StatelessWidget {
                         foreground:
                             elevated ? AppColors.green : AppColors.textSecondary,
                         background:
-                            elevated ? AppColors.greenSoft : const Color(0xFFF0F2F5),
+                            elevated ? AppColors.greenSoft : AppColors.cardMuted,
                       ),
                       if (!elevated) ...[
-                        const SizedBox(width: 10),
+                        SizedBox(width: 10),
                         FilledButton.tonal(
                           onPressed: () => _confirmElevate(context),
                           style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
+                            padding: EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 9,
                             ),
-                            backgroundColor: AppColors.text,
+                            backgroundColor: AppColors.accent,
                             foregroundColor: Colors.white,
                           ),
-                          child: const Text('提升'),
+                          child: Text('提升'),
                         ),
                       ],
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              const SectionLabel('右键菜单样式'),
+              SizedBox(height: 16),
+              SectionLabel('右键菜单样式'),
               SurfaceCard(
-                padding: const EdgeInsets.all(8),
+                padding: EdgeInsets.all(8),
                 child: Column(
                   children: [
                     _SettingsChoice(
@@ -95,7 +99,7 @@ class SettingsPage extends StatelessWidget {
                       selected: !classic,
                       onTap: () => _setStyle(context, false),
                     ),
-                    const Divider(height: 1, indent: 56, endIndent: 12),
+                    Divider(height: 1, indent: 56, endIndent: 12),
                     _SettingsChoice(
                       icon: Icons.tune_rounded,
                       iconColor: AppColors.purple,
@@ -108,10 +112,10 @@ class SettingsPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              const SectionLabel('资源管理器'),
+              SizedBox(height: 16),
+              SectionLabel('资源管理器'),
               SurfaceCard(
-                padding: const EdgeInsets.all(8),
+                padding: EdgeInsets.all(8),
                 child: Column(
                   children: [
                     _SettingsRow(
@@ -122,10 +126,10 @@ class SettingsPage extends StatelessWidget {
                       subtitle: '菜单修改后若没有立即生效，可以用它刷新外壳',
                       trailing: TextButton(
                         onPressed: () => _confirmRestartExplorer(context),
-                        child: const Text('重启'),
+                        child: Text('重启'),
                       ),
                     ),
-                    const Divider(height: 1, indent: 56, endIndent: 12),
+                    Divider(height: 1, indent: 56, endIndent: 12),
                     _SettingsRow(
                       icon: Icons.folder_open_rounded,
                       iconColor: AppColors.teal,
@@ -134,34 +138,34 @@ class SettingsPage extends StatelessWidget {
                       subtitle: '查看历史记录、注册表备份和 SendTo 备份',
                       trailing: TextButton(
                         onPressed: state.openDataFolder,
-                        child: const Text('打开'),
+                        child: Text('打开'),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              const SectionLabel('备份与恢复'),
+              SizedBox(height: 16),
+              SectionLabel('备份与恢复'),
               SurfaceCard(
-                padding: const EdgeInsets.all(8),
+                padding: EdgeInsets.all(8),
                 child: Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 12, 10),
+                      padding: EdgeInsets.fromLTRB(14, 12, 12, 10),
                       child: Row(
                         children: [
-                          const Text(
+                          Text(
                             '当前由本工具记录的修改',
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w400,
                               color: AppColors.text,
                             ),
                           ),
-                          const Spacer(),
+                          Spacer(),
                           Text(
                             '${state.scan?.activeChanges ?? 0} 项',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: AppColors.accent,
@@ -170,21 +174,21 @@ class SettingsPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Divider(height: 1, indent: 14, endIndent: 14),
+                    Divider(height: 1, indent: 14, endIndent: 14),
                     _SettingsRow(
                       icon: Icons.undo_rounded,
                       iconColor: AppColors.textSecondary,
-                      iconBackground: const Color(0xFFF0F2F5),
+                      iconBackground: AppColors.cardMuted,
                       title: '撤销上一次修改',
                       subtitle: '回滚最近的一次菜单开关',
                       trailing: TextButton(
                         onPressed: (state.scan?.activeChanges ?? 0) == 0
                             ? null
                             : () => state.undo(),
-                        child: const Text('撤销'),
+                        child: Text('撤销'),
                       ),
                     ),
-                    const Divider(height: 1, indent: 56, endIndent: 12),
+                    Divider(height: 1, indent: 56, endIndent: 12),
                     _SettingsRow(
                       icon: Icons.restore_rounded,
                       iconColor: AppColors.red,
@@ -196,16 +200,16 @@ class SettingsPage extends StatelessWidget {
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.red,
                         ),
-                        child: const Text('全部恢复'),
+                        child: Text('全部恢复'),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              const SectionLabel('关于与更新'),
+              SizedBox(height: 16),
+              SectionLabel('关于与更新'),
               SurfaceCard(
-                padding: const EdgeInsets.all(8),
+                padding: EdgeInsets.all(8),
                 child: Column(
                   children: [
                     _SettingsRow(
@@ -217,10 +221,10 @@ class SettingsPage extends StatelessWidget {
                       trailing: TextButton(
                         onPressed: () =>
                             state.selectSection(NavSection.about),
-                        child: const Text('关于'),
+                        child: Text('关于'),
                       ),
                     ),
-                    const Divider(height: 1, indent: 56, endIndent: 12),
+                    Divider(height: 1, indent: 56, endIndent: 12),
                     _SettingsRow(
                       icon: Icons.system_update_alt_rounded,
                       iconColor: AppColors.green,
@@ -234,21 +238,21 @@ class SettingsPage extends StatelessWidget {
                             ? null
                             : () => _checkUpdate(context),
                         child: state.checkingUpdate
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 14,
                                 height: 14,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text('检查'),
+                            : Text('检查'),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
-              const Text(
+              SizedBox(height: 14),
+              Text(
                 '本工具只修改右键菜单注册项，不修改文件关联、默认应用或系统服务。'
                 ' 签名与 SmartScreen 说明见“关于”。',
                 style: TextStyle(
@@ -268,21 +272,21 @@ class SettingsPage extends StatelessWidget {
     final go = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('以管理员身份重启'),
-        content: const Text(
+        title: Text('以管理员身份重启'),
+        content: Text(
           '提升权限后可以修改系统级右键菜单。Windows 会显示 UAC 确认提示。',
         ),
         actions: [
           PressableScale(
             child: TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('取消'),
+              child: Text('取消'),
             ),
           ),
           PressableScale(
             child: FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('继续'),
+              child: Text('继续'),
             ),
           ),
         ],
@@ -298,19 +302,19 @@ class SettingsPage extends StatelessWidget {
     final restart = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('需要重启资源管理器'),
-        content: const Text('菜单样式已切换，重启资源管理器后才会生效。'),
+        title: Text('需要重启资源管理器'),
+        content: Text('菜单样式已切换，重启资源管理器后才会生效。'),
         actions: [
           PressableScale(
             child: TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('稍后'),
+              child: Text('稍后'),
             ),
           ),
           PressableScale(
             child: FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('立即重启'),
+              child: Text('立即重启'),
             ),
           ),
         ],
@@ -323,21 +327,21 @@ class SettingsPage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('重启资源管理器'),
-        content: const Text(
+        title: Text('重启资源管理器'),
+        content: Text(
           '资源管理器会短暂关闭并自动恢复，当前打开的文件夹窗口会被关闭。',
         ),
         actions: [
           PressableScale(
             child: TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('取消'),
+              child: Text('取消'),
             ),
           ),
           PressableScale(
             child: FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('重启'),
+              child: Text('重启'),
             ),
           ),
         ],
@@ -350,8 +354,8 @@ class SettingsPage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('恢复全部修改'),
-        content: const Text(
+        title: Text('恢复全部修改'),
+        content: Text(
           '将撤销本工具记录的所有右键菜单修改，恢复到修改前的状态。'
           ' 这不会卸载任何软件。',
         ),
@@ -359,13 +363,13 @@ class SettingsPage extends StatelessWidget {
           PressableScale(
             child: TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('取消'),
+              child: Text('取消'),
             ),
           ),
           PressableScale(
             child: FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('恢复全部'),
+              child: Text('恢复全部'),
             ),
           ),
         ],
@@ -390,7 +394,7 @@ class SettingsPage extends StatelessWidget {
 }
 
 class _SettingsRow extends StatelessWidget {
-  const _SettingsRow({
+  _SettingsRow({
     required this.icon,
     required this.iconColor,
     required this.iconBackground,
@@ -409,7 +413,7 @@ class _SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      padding: EdgeInsets.fromLTRB(14, 12, 12, 12),
       child: Row(
         children: [
           Container(
@@ -421,23 +425,23 @@ class _SettingsRow extends StatelessWidget {
             ),
             child: Icon(icon, size: 16, color: iconColor),
           ),
-          const SizedBox(width: 11),
+          SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.text,
                   ),
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10.5,
                     height: 1.45,
                     color: AppColors.textTertiary,
@@ -446,7 +450,7 @@ class _SettingsRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           PressableScale(child: trailing),
         ],
       ),
@@ -455,7 +459,7 @@ class _SettingsRow extends StatelessWidget {
 }
 
 class _SettingsChoice extends StatelessWidget {
-  const _SettingsChoice({
+  _SettingsChoice({
     required this.icon,
     required this.iconColor,
     required this.iconBackground,
@@ -484,7 +488,7 @@ class _SettingsChoice extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
+          padding: EdgeInsets.fromLTRB(14, 11, 12, 11),
           child: Row(
             children: [
               Container(
@@ -496,23 +500,23 @@ class _SettingsChoice extends StatelessWidget {
                 ),
                 child: Icon(icon, size: 16, color: iconColor),
               ),
-              const SizedBox(width: 11),
+              SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                         color: AppColors.text,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: 3),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
                         height: 1.45,
                         color: AppColors.textTertiary,
@@ -521,9 +525,9 @@ class _SettingsChoice extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
+                duration: Duration(milliseconds: 160),
                 width: 18,
                 height: 18,
                 decoration: BoxDecoration(
@@ -535,7 +539,7 @@ class _SettingsChoice extends StatelessWidget {
                   ),
                 ),
                 child: selected
-                    ? const Icon(Icons.check_rounded,
+                    ? Icon(Icons.check_rounded,
                         size: 12, color: Colors.white)
                     : null,
               ),
@@ -549,7 +553,7 @@ class _SettingsChoice extends StatelessWidget {
 }
 
 class UpdateAvailableDialog extends StatelessWidget {
-  const UpdateAvailableDialog({
+  UpdateAvailableDialog({
     super.key,
     required this.state,
     required this.info,
@@ -566,12 +570,12 @@ class UpdateAvailableDialog extends StatelessWidget {
       backgroundColor: Colors.transparent,
       child: Container(
         width: 600,
-        constraints: const BoxConstraints(maxHeight: 650),
-        padding: const EdgeInsets.all(22),
+        constraints: BoxConstraints(maxHeight: 650),
+        padding: EdgeInsets.all(22),
         decoration: BoxDecoration(
           color: AppColors.card,
           borderRadius: BorderRadius.circular(20),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
               color: Color(0x26000000),
               blurRadius: 40,
@@ -592,13 +596,13 @@ class UpdateAvailableDialog extends StatelessWidget {
                     color: AppColors.accentSoft,
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.system_update_alt_rounded,
                     color: AppColors.accent,
                     size: 20,
                   ),
                 ),
-                const SizedBox(width: 11),
+                SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -607,10 +611,10 @@ class UpdateAvailableDialog extends StatelessWidget {
                         '发现新版本 $tag',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      const SizedBox(height: 3),
+                      SizedBox(height: 3),
                       Text(
                         '当前版本 v$appVersion',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           color: AppColors.textTertiary,
                         ),
@@ -620,14 +624,14 @@ class UpdateAvailableDialog extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: Icon(Icons.close_rounded, size: 18),
                   color: AppColors.textTertiary,
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             if (notes.isEmpty)
-              const Text(
+              Text(
                 '这个版本没有附带更新说明，可以打开发布页查看详情。',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               )
@@ -635,16 +639,16 @@ class UpdateAvailableDialog extends StatelessWidget {
               Flexible(
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(14),
+                  padding: EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF6F7F9),
+                    color: AppColors.cardMuted,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: SingleChildScrollView(
                     child: Text(
                       notes,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         height: 1.6,
                         color: AppColors.textSecondary,
@@ -653,23 +657,23 @@ class UpdateAvailableDialog extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 PressableScale(
                   child: TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('稍后'),
+                    child: Text('稍后'),
                   ),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 PressableScale(
                   child: FilledButton(
                     onPressed: () {
                       state.openExternal(info.url);
                     },
-                    child: const Text('打开发布页'),
+                    child: Text('打开发布页'),
                   ),
                 ),
               ],

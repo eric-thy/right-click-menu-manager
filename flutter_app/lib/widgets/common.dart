@@ -1,16 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../models.dart';
 import '../theme.dart';
+import '../translation.dart';
+import 'localized_text.dart';
 import 'motion.dart';
 
 class SurfaceCard extends StatelessWidget {
-  const SurfaceCard({
+  SurfaceCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.radius = 16,
-    this.color = AppColors.card,
+    this.color,
     this.onTap,
     this.clipBehavior = Clip.antiAlias,
   });
@@ -18,7 +20,7 @@ class SurfaceCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
-  final Color color;
+  final Color? color;
   final VoidCallback? onTap;
   final Clip clipBehavior;
 
@@ -26,18 +28,18 @@ class SurfaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = Padding(padding: padding, child: child);
     final card = Material(
-      color: color,
+      color: color ?? AppColors.card,
       borderRadius: BorderRadius.circular(radius),
       clipBehavior: clipBehavior,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(radius),
-        hoverColor: const Color(0xFFF7F8FA),
+        hoverColor: AppColors.cardMuted,
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(color: AppColors.border),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
                 color: Color(0x05000000),
                 blurRadius: 16,
@@ -55,7 +57,7 @@ class SurfaceCard extends StatelessWidget {
 }
 
 class PageHeader extends StatelessWidget {
-  const PageHeader({
+  PageHeader({
     super.key,
     required this.title,
     required this.subtitle,
@@ -77,13 +79,13 @@ class PageHeader extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (leading != null) ...[leading!, const SizedBox(width: 14)],
+          if (leading != null) ...[leading!, SizedBox(width: 14)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 5),
+                SizedBox(height: 5),
                 Text(
                   subtitle,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -94,7 +96,7 @@ class PageHeader extends StatelessWidget {
             ),
           ),
           if (actions.isNotEmpty) ...[
-            const SizedBox(width: 16),
+            SizedBox(width: 16),
             Wrap(spacing: 8, children: actions),
           ],
         ],
@@ -104,7 +106,7 @@ class PageHeader extends StatelessWidget {
 }
 
 class SectionLabel extends StatelessWidget {
-  const SectionLabel(this.text, {super.key, this.trailing});
+  SectionLabel(this.text, {super.key, this.trailing});
 
   final String text;
   final Widget? trailing;
@@ -112,7 +114,7 @@ class SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 2, bottom: 8),
+      padding: EdgeInsets.only(left: 2, bottom: 8),
       child: Row(
         children: [
           Text(
@@ -122,7 +124,7 @@ class SectionLabel extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
           ),
-          if (trailing != null) ...[const Spacer(), trailing!],
+          if (trailing != null) ...[Spacer(), trailing!],
         ],
       ),
     );
@@ -130,33 +132,36 @@ class SectionLabel extends StatelessWidget {
 }
 
 class IconActionButton extends StatelessWidget {
-  const IconActionButton({
+  IconActionButton({
     super.key,
     required this.icon,
     required this.tooltip,
     this.onPressed,
     this.busy = false,
-    this.background = AppColors.card,
+    this.background,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
   final bool busy;
-  final Color background;
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
     return PressableScale(
       child: Tooltip(
-        message: tooltip,
+        message: translateForLocale(
+          tooltip,
+          Localizations.localeOf(context).languageCode,
+        ),
         child: Material(
-          color: background,
+          color: background ?? AppColors.card,
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             onTap: onPressed,
             borderRadius: BorderRadius.circular(12),
-            hoverColor: const Color(0xFFF0F2F5),
+            hoverColor: AppColors.cardMuted,
             child: Container(
               width: 42,
               height: 42,
@@ -166,7 +171,7 @@ class IconActionButton extends StatelessWidget {
               ),
               child: Center(
                 child: busy
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
@@ -182,7 +187,7 @@ class IconActionButton extends StatelessWidget {
 }
 
 class SearchBox extends StatelessWidget {
-  const SearchBox({
+  SearchBox({
     super.key,
     required this.controller,
     required this.onChanged,
@@ -203,26 +208,32 @@ class SearchBox extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
-        style: const TextStyle(fontSize: 12.5),
+        style: TextStyle(fontSize: 12.5),
         decoration: InputDecoration(
-          hintText: hintText,
-          prefixIcon: const Icon(
+          hintText: translateForLocale(
+            hintText,
+            Localizations.localeOf(context).languageCode,
+          ),
+          prefixIcon: Icon(
             Icons.search_rounded,
             size: 18,
             color: AppColors.textTertiary,
           ),
-          prefixIconConstraints: const BoxConstraints(minWidth: 38),
+          prefixIconConstraints: BoxConstraints(minWidth: 38),
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
-                  tooltip: '清空',
-                  icon: const Icon(Icons.close_rounded, size: 16),
+                  tooltip: translateForLocale(
+                    '清空',
+                    Localizations.localeOf(context).languageCode,
+                  ),
+                  icon: Icon(Icons.close_rounded, size: 16),
                   onPressed: () {
                     controller.clear();
                     onChanged('');
                   },
                 ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 10),
+          contentPadding: EdgeInsets.symmetric(vertical: 10),
         ),
       ),
     );
@@ -230,7 +241,7 @@ class SearchBox extends StatelessWidget {
 }
 
 class SegmentFilter extends StatelessWidget {
-  const SegmentFilter({
+  SegmentFilter({
     super.key,
     required this.value,
     required this.onChanged,
@@ -249,9 +260,9 @@ class SegmentFilter extends StatelessWidget {
       EntryFilter.disabled: '已禁用',
     };
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9EBEF),
+        color: AppColors.cardMuted,
         borderRadius: BorderRadius.circular(11),
       ),
       child: Row(
@@ -260,7 +271,7 @@ class SegmentFilter extends StatelessWidget {
           final selected = value == item.key;
           final count = counts?[item.key];
           return Padding(
-            padding: const EdgeInsets.only(right: 2),
+            padding: EdgeInsets.only(right: 2),
             child: PressableScale(
               pressedScale: 0.96,
               child: Material(
@@ -269,11 +280,11 @@ class SegmentFilter extends StatelessWidget {
                 child: InkWell(
                   onTap: () => onChanged(item.key),
                   borderRadius: BorderRadius.circular(9),
-                  hoverColor: const Color(0x0F000000),
+                  hoverColor: Color(0x0F000000),
                   child: AnimatedContainer(
                     duration: Motion.normal,
                     curve: Motion.smooth,
-                    padding: const EdgeInsets.symmetric(
+                    padding: EdgeInsets.symmetric(
                       horizontal: 11,
                       vertical: 6,
                     ),
@@ -281,7 +292,7 @@ class SegmentFilter extends StatelessWidget {
                       color: selected ? AppColors.card : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
                       boxShadow: selected
-                          ? const [
+                          ? [
                               BoxShadow(
                                 color: Color(0x0D000000),
                                 blurRadius: 4,
@@ -296,7 +307,7 @@ class SegmentFilter extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight:
-                            selected ? FontWeight.w600 : FontWeight.w500,
+                            selected ? FontWeight.w600 : FontWeight.w400,
                         color: selected
                             ? AppColors.text
                             : AppColors.textSecondary,
@@ -317,18 +328,18 @@ class SegmentFilter extends StatelessWidget {
 }
 
 class BadgeChip extends StatelessWidget {
-  const BadgeChip({
+  BadgeChip({
     super.key,
     required this.label,
-    this.foreground = AppColors.textSecondary,
-    this.background = const Color(0xFFF0F2F5),
+    this.foreground,
+    this.background,
     this.icon,
     this.small = true,
   });
 
   final String label;
-  final Color foreground;
-  final Color background;
+  final Color? foreground;
+  final Color? background;
   final IconData? icon;
   final bool small;
 
@@ -340,15 +351,15 @@ class BadgeChip extends StatelessWidget {
         vertical: small ? 2.5 : 4,
       ),
       decoration: BoxDecoration(
-        color: background,
+        color: background ?? AppColors.cardMuted,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: small ? 11 : 13, color: foreground),
-            const SizedBox(width: 4),
+            Icon(icon, size: small ? 11 : 13, color: foreground ?? AppColors.textSecondary),
+            SizedBox(width: 4),
           ],
           Text(
             label,
@@ -356,7 +367,7 @@ class BadgeChip extends StatelessWidget {
               fontSize: small ? 9.5 : 11,
               height: 1.25,
               fontWeight: FontWeight.w600,
-              color: foreground,
+              color: foreground ?? AppColors.textSecondary,
             ),
           ),
         ],
@@ -366,7 +377,7 @@ class BadgeChip extends StatelessWidget {
 }
 
 class EntryAvatar extends StatelessWidget {
-  const EntryAvatar({super.key, required this.entry, this.size = 42});
+  EntryAvatar({super.key, required this.entry, this.size = 42});
 
   final MenuEntry entry;
   final double size;
@@ -389,7 +400,7 @@ class EntryAvatar extends StatelessWidget {
     if (entry.isSendTo) return (AppColors.amber, AppColors.amberSoft);
     if (entry.isCustom) return (AppColors.teal, AppColors.tealSoft);
     if (entry.isOrphan) return (AppColors.red, AppColors.redSoft);
-    return (AppColors.textSecondary, const Color(0xFFF0F2F5));
+    return (AppColors.textSecondary, AppColors.cardMuted);
   }
 
   @override
@@ -410,7 +421,7 @@ class EntryAvatar extends StatelessWidget {
 }
 
 class EntryTile extends StatelessWidget {
-  const EntryTile({
+  EntryTile({
     super.key,
     required this.entry,
     required this.busy,
@@ -433,15 +444,15 @@ class EntryTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onDetails,
-        hoverColor: const Color(0xFFF7F8FA),
-        splashColor: const Color(0x0D3F6BF3),
+        hoverColor: AppColors.cardMuted,
+        splashColor: Color(0x0D3F6BF3),
         highlightColor: Colors.transparent,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           child: Row(
             children: [
               EntryAvatar(entry: entry),
-              const SizedBox(width: 13),
+              SizedBox(width: 13),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,7 +464,7 @@ class EntryTile extends StatelessWidget {
                             entry.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               height: 1.3,
                               fontWeight: FontWeight.w600,
@@ -461,7 +472,7 @@ class EntryTile extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 7),
+                        SizedBox(width: 7),
                         if (entry.kindLabel.isNotEmpty)
                           BadgeChip(
                             label: entry.kindLabel,
@@ -469,16 +480,16 @@ class EntryTile extends StatelessWidget {
                             background: badgeColors.$2,
                           ),
                         if (entry.isExternalDisabled) ...[
-                          const SizedBox(width: 5),
-                          const BadgeChip(
+                          SizedBox(width: 5),
+                          BadgeChip(
                             label: '外部禁用',
                             foreground: AppColors.amber,
                             background: AppColors.amberSoft,
                           ),
                         ],
                         if (entry.isCustom) ...[
-                          const SizedBox(width: 5),
-                          const BadgeChip(
+                          SizedBox(width: 5),
+                          BadgeChip(
                             label: '可删除',
                             foreground: AppColors.teal,
                             background: AppColors.tealSoft,
@@ -486,7 +497,7 @@ class EntryTile extends StatelessWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     Row(
                       children: [
                         if (entry.requiresAdmin) ...[
@@ -497,7 +508,7 @@ class EntryTile extends StatelessWidget {
                                 ? AppColors.amber
                                 : AppColors.textTertiary,
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4),
                         ],
                         Expanded(
                           child: Text(
@@ -506,7 +517,7 @@ class EntryTile extends StatelessWidget {
                                 : entry.subtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               height: 1.3,
                               color: AppColors.textTertiary,
@@ -518,9 +529,9 @@ class EntryTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               if (busy)
-                const SizedBox(
+                SizedBox(
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(strokeWidth: 2),
@@ -534,18 +545,21 @@ class EntryTile extends StatelessWidget {
                     onChanged: (_) => onToggle(),
                   ),
                 ),
-              const SizedBox(width: 2),
+              SizedBox(width: 2),
               Tooltip(
-                message: '详细信息',
+                message: translateForLocale(
+                  '详细信息',
+                  Localizations.localeOf(context).languageCode,
+                ),
                 child: IconButton(
                   onPressed: onDetails,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.more_horiz_rounded,
                     size: 18,
                     color: AppColors.textTertiary,
                   ),
                   splashRadius: 18,
-                  constraints: const BoxConstraints.tightFor(
+                  constraints: BoxConstraints.tightFor(
                     width: 30,
                     height: 30,
                   ),
@@ -566,12 +580,12 @@ class EntryTile extends StatelessWidget {
     if (entry.isSendTo) return (AppColors.amber, AppColors.amberSoft);
     if (entry.isCustom) return (AppColors.teal, AppColors.tealSoft);
     if (entry.isOrphan) return (AppColors.red, AppColors.redSoft);
-    return (AppColors.textSecondary, const Color(0xFFF0F2F5));
+    return (AppColors.textSecondary, AppColors.cardMuted);
   }
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({
+  EmptyState({
     super.key,
     required this.icon,
     required this.title,
@@ -586,7 +600,7 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 56, horizontal: 24),
+        padding: EdgeInsets.symmetric(vertical: 56, horizontal: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -594,18 +608,18 @@ class EmptyState extends StatelessWidget {
               width: 54,
               height: 54,
               decoration: BoxDecoration(
-                color: const Color(0xFFF0F2F5),
+                color: AppColors.cardMuted,
                 borderRadius: BorderRadius.circular(17),
               ),
               child: Icon(icon, color: AppColors.textTertiary, size: 25),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Text(
               title,
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 5),
+            SizedBox(height: 5),
             Text(
               subtitle,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -621,7 +635,7 @@ class EmptyState extends StatelessWidget {
 }
 
 class MiniStatCard extends StatelessWidget {
-  const MiniStatCard({
+  MiniStatCard({
     super.key,
     required this.icon,
     required this.color,
@@ -641,7 +655,7 @@ class MiniStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SurfaceCard(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       onTap: onTap,
       child: Row(
         children: [
@@ -654,14 +668,14 @@ class MiniStatCard extends StatelessWidget {
             ),
             child: Icon(icon, size: 19, color: color),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     height: 1.05,
                     fontWeight: FontWeight.w600,
@@ -669,10 +683,10 @@ class MiniStatCard extends StatelessWidget {
                     color: AppColors.text,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textSecondary,
                   ),

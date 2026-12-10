@@ -4,7 +4,7 @@ import 'dart:io';
 import 'constants.dart';
 
 class UpdateInfo {
-  const UpdateInfo({
+  UpdateInfo({
     required this.tag,
     required this.name,
     required this.notes,
@@ -29,8 +29,8 @@ class UpdateService {
   Future<UpdateInfo?> fetchLatest({required String channel}) async {
     final uri = Uri.parse(channel == 'preview' ? allReleasesApi : latestReleaseApi);
     final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 12)
-      ..idleTimeout = const Duration(seconds: 12);
+      ..connectionTimeout = Duration(seconds: 12)
+      ..idleTimeout = Duration(seconds: 12);
     try {
       final request = await client.getUrl(uri);
       request.headers.set(
@@ -38,7 +38,7 @@ class UpdateService {
         'RightClickMenuManager/$appVersion (Windows)',
       );
       request.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
-      final response = await request.close().timeout(const Duration(seconds: 15));
+      final response = await request.close().timeout(Duration(seconds: 15));
       if (response.statusCode == HttpStatus.notFound) return null;
       if (response.statusCode != HttpStatus.ok) {
         throw HttpException('GitHub API HTTP ${response.statusCode}');

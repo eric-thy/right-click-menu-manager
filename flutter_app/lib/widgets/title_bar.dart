@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:window_manager/legacy.dart';
 
 import '../theme.dart';
+import '../translation.dart';
 
 class AppTitleBar extends StatefulWidget {
-  const AppTitleBar({super.key});
+  AppTitleBar({super.key});
 
   @override
   State<AppTitleBar> createState() => _AppTitleBarState();
@@ -50,19 +51,19 @@ class _AppTitleBarState extends State<AppTitleBar> with WindowListener {
   Widget build(BuildContext context) {
     return Container(
       height: 40,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.background,
-        border: Border(bottom: BorderSide(color: Color(0xFFE9EBEF))),
+        border: Border(bottom: BorderSide(color: AppColors.cardMuted)),
       ),
       child: Row(
         children: [
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onPanStart: (_) => windowManager.startDragging(),
               onDoubleTap: _toggleMaximize,
-              child: const SizedBox.expand(),
+              child: SizedBox.expand(),
             ),
           ),
           _CaptionButton(
@@ -98,7 +99,7 @@ class _AppTitleBarState extends State<AppTitleBar> with WindowListener {
 }
 
 class _CaptionButton extends StatefulWidget {
-  const _CaptionButton({
+  _CaptionButton({
     required this.icon,
     required this.tooltip,
     required this.onTap,
@@ -126,16 +127,19 @@ class _CaptionButtonState extends State<_CaptionButton> {
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
         child: Tooltip(
-          message: widget.tooltip,
-          waitDuration: const Duration(milliseconds: 600),
+          message: translateForLocale(
+            widget.tooltip,
+            Localizations.localeOf(context).languageCode,
+          ),
+          waitDuration: Duration(milliseconds: 600),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
+            duration: Duration(milliseconds: 120),
             width: 46,
             height: 40,
             color: _hover
                 ? (widget.danger
-                    ? const Color(0xFFE81123)
-                    : const Color(0xFFE3E6EA))
+                    ? Color(0xFFE81123)
+                    : AppColors.cardMuted)
                 : Colors.transparent,
             child: Icon(
               widget.icon,

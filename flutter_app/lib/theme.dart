@@ -1,53 +1,102 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const background = Color(0xFFF2F3F5);
-  static const sidebar = Color(0xFFEDEFF2);
-  static const sidebarSelected = Color(0xFFE1E4E9);
-  static const card = Color(0xFFFFFFFF);
-  static const cardMuted = Color(0xFFF7F8FA);
-  static const border = Color(0xFFE5E7EB);
-  static const text = Color(0xFF1D1F23);
-  static const textSecondary = Color(0xFF6F747C);
-  static const textTertiary = Color(0xFF9AA0A8);
-  static const accent = Color(0xFF3F6BF3);
-  static const accentSoft = Color(0xFFEAF0FF);
-  static const green = Color(0xFF1F9D68);
-  static const greenSoft = Color(0xFFE8F7F0);
-  static const amber = Color(0xFFC47A16);
-  static const amberSoft = Color(0xFFFBF1E1);
-  static const red = Color(0xFFD35757);
-  static const redSoft = Color(0xFFFBEAEA);
-  static const purple = Color(0xFF7B61E8);
-  static const purpleSoft = Color(0xFFF0EDFF);
-  static const teal = Color(0xFF2A9D9A);
-  static const tealSoft = Color(0xFFE6F6F5);
+  static bool _dark = false;
+  static Color _accent = const Color(0xFF3F6BF3);
+
+  static void configure({required bool dark, required Color accent}) {
+    _dark = dark;
+    _accent = accent;
+  }
+
+  static Color get background =>
+      _dark ? const Color(0xFF101114) : const Color(0xFFF2F3F5);
+  static Color get sidebar =>
+      _dark ? const Color(0xFF141619) : const Color(0xFFEDEFF2);
+  static Color get sidebarSelected =>
+      _dark ? const Color(0xFF292C33) : const Color(0xFFE1E4E9);
+  static Color get card =>
+      _dark ? const Color(0xFF1A1C20) : const Color(0xFFFFFFFF);
+  static Color get cardMuted =>
+      _dark ? const Color(0xFF202227) : const Color(0xFFF7F8FA);
+  static Color get border =>
+      _dark ? const Color(0xFF2D3037) : const Color(0xFFE5E7EB);
+  static Color get text =>
+      _dark ? const Color(0xFFF3F4F6) : const Color(0xFF1D1F23);
+  static Color get textSecondary =>
+      _dark ? const Color(0xFFA8AEB8) : const Color(0xFF6F747C);
+  static Color get textTertiary =>
+      _dark ? const Color(0xFF777E89) : const Color(0xFF9AA0A8);
+  static Color get accent => _accent;
+  static Color get accentSoft => Color.alphaBlend(
+        _accent.withValues(alpha: _dark ? 0.22 : 0.10),
+        _dark ? card : Colors.white,
+      );
+  static Color get green =>
+      _dark ? const Color(0xFF4BC58D) : const Color(0xFF1F9D68);
+  static Color get greenSoft => Color.alphaBlend(
+        green.withValues(alpha: _dark ? 0.16 : 0.10),
+        _dark ? card : Colors.white,
+      );
+  static Color get amber =>
+      _dark ? const Color(0xFFE2A64B) : const Color(0xFFC47A16);
+  static Color get amberSoft => Color.alphaBlend(
+        amber.withValues(alpha: _dark ? 0.16 : 0.10),
+        _dark ? card : Colors.white,
+      );
+  static Color get red =>
+      _dark ? const Color(0xFFE07A7A) : const Color(0xFFD35757);
+  static Color get redSoft => Color.alphaBlend(
+        red.withValues(alpha: _dark ? 0.16 : 0.10),
+        _dark ? card : Colors.white,
+      );
+  static Color get purple =>
+      _dark ? const Color(0xFFA28BFF) : const Color(0xFF7B61E8);
+  static Color get purpleSoft => Color.alphaBlend(
+        purple.withValues(alpha: _dark ? 0.16 : 0.10),
+        _dark ? card : Colors.white,
+      );
+  static Color get teal =>
+      _dark ? const Color(0xFF46C3BE) : const Color(0xFF2A9D9A);
+  static Color get tealSoft => Color.alphaBlend(
+        teal.withValues(alpha: _dark ? 0.16 : 0.10),
+        _dark ? card : Colors.white,
+      );
 }
 
 class AppTheme {
-  static const String _font = 'Microsoft YaHei UI';
-  static const List<String> _fallback = ['Microsoft YaHei', 'Segoe UI'];
+  static List<String> get _fallback =>
+      const ['Microsoft YaHei', 'Segoe UI'];
 
-  static ThemeData light() {
+  static ThemeData build({
+    required bool dark,
+    required Color accent,
+    String fontFamily = 'Microsoft YaHei UI',
+  }) {
+    AppColors.configure(dark: dark, accent: accent);
+    final brightness = dark ? Brightness.dark : Brightness.light;
+    final scheme = ColorScheme(
+      brightness: brightness,
+      primary: AppColors.accent,
+      onPrimary: Colors.white,
+      primaryContainer: AppColors.accentSoft,
+      onPrimaryContainer: AppColors.accent,
+      secondary: AppColors.purple,
+      onSecondary: Colors.white,
+      error: AppColors.red,
+      onError: Colors.white,
+      surface: AppColors.card,
+      onSurface: AppColors.text,
+      outline: AppColors.border,
+      outlineVariant: AppColors.border,
+    );
+
     final base = ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
-      colorScheme: const ColorScheme.light(
-        primary: AppColors.accent,
-        onPrimary: Colors.white,
-        primaryContainer: AppColors.accentSoft,
-        onPrimaryContainer: AppColors.accent,
-        secondary: AppColors.purple,
-        onSecondary: Colors.white,
-        surface: AppColors.card,
-        onSurface: AppColors.text,
-        error: AppColors.red,
-        onError: Colors.white,
-        outline: AppColors.border,
-        outlineVariant: AppColors.border,
-      ),
+      brightness: brightness,
+      colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
-      fontFamily: _font,
+      fontFamily: fontFamily,
       fontFamilyFallback: _fallback,
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -55,55 +104,55 @@ class AppTheme {
 
     final textTheme = base.textTheme
         .apply(
-          fontFamily: _font,
+          fontFamily: fontFamily,
           fontFamilyFallback: _fallback,
           bodyColor: AppColors.text,
           displayColor: AppColors.text,
         )
         .copyWith(
-          displaySmall: const TextStyle(
+          displaySmall: TextStyle(
             fontSize: 29,
             height: 1.18,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.7,
           ),
-          headlineSmall: const TextStyle(
+          headlineSmall: TextStyle(
             fontSize: 23,
             height: 1.2,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.4,
           ),
-          titleLarge: const TextStyle(
+          titleLarge: TextStyle(
             fontSize: 17,
             height: 1.3,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.2,
           ),
-          titleMedium: const TextStyle(
+          titleMedium: TextStyle(
             fontSize: 14,
             height: 1.35,
             fontWeight: FontWeight.w600,
           ),
-          titleSmall: const TextStyle(
+          titleSmall: TextStyle(
             fontSize: 13,
             height: 1.35,
             fontWeight: FontWeight.w600,
           ),
-          bodyLarge: const TextStyle(fontSize: 14, height: 1.55),
-          bodyMedium: const TextStyle(fontSize: 13, height: 1.55),
-          bodySmall: const TextStyle(fontSize: 12, height: 1.5),
-          labelLarge: const TextStyle(
+          bodyLarge: TextStyle(fontSize: 14, height: 1.55),
+          bodyMedium: TextStyle(fontSize: 13, height: 1.55),
+          bodySmall: TextStyle(fontSize: 12, height: 1.5),
+          labelLarge: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
-          labelMedium: const TextStyle(
+          labelMedium: TextStyle(
             fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w400,
             letterSpacing: 0.1,
           ),
-          labelSmall: const TextStyle(
+          labelSmall: TextStyle(
             fontSize: 10,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w400,
             letterSpacing: 0.2,
           ),
         )
@@ -116,8 +165,8 @@ class AppTheme {
       textTheme: textTheme,
       dividerColor: AppColors.border,
       splashFactory: InkRipple.splashFactory,
-      iconTheme: const IconThemeData(color: AppColors.textSecondary, size: 20),
-      appBarTheme: const AppBarTheme(
+      iconTheme: IconThemeData(color: AppColors.textSecondary, size: 20),
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -125,7 +174,7 @@ class AppTheme {
       switchTheme: SwitchThemeData(
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return AppColors.accent;
-          return const Color(0xFFD8DCE2);
+          return AppColors.border;
         }),
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
         thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -137,11 +186,11 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFEAECEF),
+        fillColor: AppColors.cardMuted,
         isDense: true,
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        hintStyle: const TextStyle(
+            EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        hintStyle: TextStyle(
           color: AppColors.textTertiary,
           fontSize: 12.5,
         ),
@@ -155,17 +204,17 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.2),
+          borderSide: BorderSide(color: AppColors.accent, width: 1.2),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.text,
+          backgroundColor: AppColors.accent,
           foregroundColor: Colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          textStyle: const TextStyle(
-            fontFamily: _font,
+          padding: EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -178,11 +227,11 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.text,
           backgroundColor: AppColors.card,
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-          textStyle: const TextStyle(
-            fontFamily: _font,
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -194,10 +243,10 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.textSecondary,
-          textStyle: const TextStyle(
-            fontFamily: _font,
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
             fontSize: 12.5,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w400,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -206,9 +255,9 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF26282D),
-        contentTextStyle: const TextStyle(
-          fontFamily: _font,
+        backgroundColor: Color(0xFF26282D),
+        contentTextStyle: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 12.5,
           color: Colors.white,
           height: 1.4,
@@ -216,20 +265,20 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        insetPadding: const EdgeInsets.all(20),
+        insetPadding: EdgeInsets.all(20),
         elevation: 8,
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: const Color(0xFF2B2D31),
+          color: Color(0xFF2B2D31),
           borderRadius: BorderRadius.circular(8),
         ),
-        textStyle: const TextStyle(
-          fontFamily: _font,
+        textStyle: TextStyle(
+          fontFamily: fontFamily,
           color: Colors.white,
           fontSize: 11,
         ),
-        waitDuration: const Duration(milliseconds: 450),
+        waitDuration: Duration(milliseconds: 450),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.card,
@@ -239,23 +288,23 @@ class AppTheme {
           borderRadius: BorderRadius.circular(20),
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: AppColors.accent,
-        linearTrackColor: Color(0xFFE6E9EE),
+        linearTrackColor: AppColors.border,
       ),
     );
   }
 
   static BoxDecoration surface({
     double radius = 18,
-    Color color = AppColors.card,
+    Color? color,
     bool border = true,
   }) {
     return BoxDecoration(
-      color: color,
+      color: color ?? AppColors.card,
       borderRadius: BorderRadius.circular(radius),
       border: border ? Border.all(color: AppColors.border) : null,
-      boxShadow: const [
+      boxShadow: [
         BoxShadow(
           color: Color(0x07000000),
           blurRadius: 18,

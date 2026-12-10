@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../translation.dart';
+import '../widgets/localized_text.dart';
 import 'package:flutter/services.dart';
 
 import '../app_state.dart';
@@ -8,7 +10,7 @@ import '../widgets/common.dart';
 import '../widgets/motion.dart';
 
 class EntriesPage extends StatefulWidget {
-  const EntriesPage({super.key, required this.state});
+  EntriesPage({super.key, required this.state});
 
   final AppState state;
 
@@ -40,7 +42,7 @@ class _EntriesPageState extends State<EntriesPage> {
     final enabledCount = base.where((entry) => entry.enabled).length;
     final disabledCount = base.length - enabledCount;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 22),
+      padding: EdgeInsets.fromLTRB(24, 20, 24, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -52,13 +54,13 @@ class _EntriesPageState extends State<EntriesPage> {
                 PressableScale(
                   child: FilledButton.tonalIcon(
                     onPressed: () => _showCustomDialog(context),
-                    icon: const Icon(Icons.add_rounded, size: 17),
-                    label: const Text('新建菜单项'),
+                    icon: Icon(Icons.add_rounded, size: 17),
+                    label: Text('新建菜单项'),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.card,
                       foregroundColor: AppColors.text,
-                      side: const BorderSide(color: AppColors.border),
-                      padding: const EdgeInsets.symmetric(
+                      side: BorderSide(color: AppColors.border),
+                      padding: EdgeInsets.symmetric(
                         horizontal: 13,
                         vertical: 10,
                       ),
@@ -73,7 +75,7 @@ class _EntriesPageState extends State<EntriesPage> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Row(
             children: [
               SegmentFilter(
@@ -86,17 +88,17 @@ class _EntriesPageState extends State<EntriesPage> {
                 },
               ),
               if (state.section == NavSection.fileTypes) ...[
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 _FileTypePicker(state: state),
               ],
-              const Spacer(),
+              Spacer(),
               SearchBox(
                 controller: _searchController,
                 onChanged: state.setSearch,
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Expanded(
             child: Stack(
               children: [
@@ -124,7 +126,7 @@ class _EntriesPageState extends State<EntriesPage> {
                               padding: EdgeInsets.zero,
                               itemCount: state.visibleEntries.length,
                               separatorBuilder: (context, index) =>
-                                  const Divider(
+                                  Divider(
                                 height: 1,
                                 indent: 68,
                                 endIndent: 14,
@@ -151,7 +153,7 @@ class _EntriesPageState extends State<EntriesPage> {
                         color: AppColors.card.withValues(alpha: 0.72),
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: SizedBox(
                           width: 24,
                           height: 24,
@@ -180,8 +182,8 @@ class _EntriesPageState extends State<EntriesPage> {
     final elevate = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('需要管理员权限'),
-        content: const Text(
+        title: Text('需要管理员权限'),
+        content: Text(
           '这个项目位于系统级位置。继续会以管理员身份重新启动应用，'
           'Windows 会显示 UAC 确认提示。',
         ),
@@ -189,13 +191,13 @@ class _EntriesPageState extends State<EntriesPage> {
           PressableScale(
             child: TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('取消'),
+              child: Text('取消'),
             ),
           ),
           PressableScale(
             child: FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('以管理员身份重启'),
+              child: Text('以管理员身份重启'),
             ),
           ),
         ],
@@ -227,7 +229,7 @@ class _EntriesPageState extends State<EntriesPage> {
 }
 
 class _FileTypePicker extends StatelessWidget {
-  const _FileTypePicker({required this.state});
+  _FileTypePicker({required this.state});
 
   final AppState state;
 
@@ -239,8 +241,8 @@ class _FileTypePicker extends StatelessWidget {
         : (options.isEmpty ? null : options.first.key);
     return Container(
       height: 40,
-      constraints: const BoxConstraints(maxWidth: 226),
-      padding: const EdgeInsets.symmetric(horizontal: 11),
+      constraints: BoxConstraints(maxWidth: 226),
+      padding: EdgeInsets.symmetric(horizontal: 11),
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(10),
@@ -250,13 +252,13 @@ class _FileTypePicker extends StatelessWidget {
         child: DropdownButton<String>(
           value: selected,
           isExpanded: true,
-          icon: const Icon(Icons.expand_more_rounded, size: 16),
-          style: const TextStyle(
+          icon: Icon(Icons.expand_more_rounded, size: 16),
+          style: TextStyle(
             fontSize: 11.5,
             color: AppColors.text,
             fontFamily: 'Microsoft YaHei UI',
           ),
-          hint: const Text('选择文件类型', style: TextStyle(fontSize: 11.5)),
+          hint: Text('选择文件类型', style: TextStyle(fontSize: 11.5)),
           items: options
               .map(
                 (option) => DropdownMenuItem<String>(
@@ -265,7 +267,7 @@ class _FileTypePicker extends StatelessWidget {
                     option.display,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11.5),
+                    style: TextStyle(fontSize: 11.5),
                   ),
                 ),
               )
@@ -282,7 +284,7 @@ class _FileTypePicker extends StatelessWidget {
 }
 
 class _DetailsDialog extends StatelessWidget {
-  const _DetailsDialog({
+  _DetailsDialog({
     required this.state,
     required this.entry,
     required this.onToggle,
@@ -319,11 +321,11 @@ class _DetailsDialog extends StatelessWidget {
       backgroundColor: Colors.transparent,
       child: Container(
         width: 620,
-        constraints: const BoxConstraints(maxHeight: 680),
+        constraints: BoxConstraints(maxHeight: 680),
         decoration: BoxDecoration(
           color: AppColors.card,
           borderRadius: BorderRadius.circular(20),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
               color: Color(0x26000000),
               blurRadius: 40,
@@ -335,12 +337,12 @@ class _DetailsDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 20, 14, 14),
+              padding: EdgeInsets.fromLTRB(22, 20, 14, 14),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   EntryAvatar(entry: entry, size: 44),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,7 +351,7 @@ class _DetailsDialog extends StatelessWidget {
                           entry.title,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
-                        const SizedBox(height: 5),
+                        SizedBox(height: 5),
                         Wrap(
                           spacing: 5,
                           runSpacing: 4,
@@ -360,19 +362,19 @@ class _DetailsDialog extends StatelessWidget {
                               background: _kindBackground(entry),
                             ),
                             if (entry.isSystem)
-                              const BadgeChip(
+                              BadgeChip(
                                 label: '系统',
                                 foreground: AppColors.amber,
                                 background: AppColors.amberSoft,
                               ),
                             if (entry.requiresAdmin)
-                              const BadgeChip(
+                              BadgeChip(
                                 label: '需要管理员',
                                 foreground: AppColors.amber,
                                 background: AppColors.amberSoft,
                               ),
                             if (entry.isExternalDisabled)
-                              const BadgeChip(
+                              BadgeChip(
                                 label: '外部禁用',
                                 foreground: AppColors.red,
                                 background: AppColors.redSoft,
@@ -384,25 +386,25 @@ class _DetailsDialog extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded, size: 18),
+                    icon: Icon(Icons.close_rounded, size: 18),
                     color: AppColors.textTertiary,
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1),
+            Divider(height: 1),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(22, 16, 22, 8),
+                padding: EdgeInsets.fromLTRB(22, 16, 22, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (entry.subtitle.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
+                        padding: EdgeInsets.only(bottom: 12),
                         child: Text(
                           entry.subtitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             height: 1.5,
                             color: AppColors.textSecondary,
@@ -412,17 +414,17 @@ class _DetailsDialog extends StatelessWidget {
                     for (final row in details)
                       _DetailLine(row: row),
                     if (entry.disabledReason.isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(11),
+                        padding: EdgeInsets.all(11),
                         decoration: BoxDecoration(
                           color: AppColors.amberSoft,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           entry.disabledReason,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             height: 1.5,
                             color: AppColors.amber,
@@ -434,9 +436,9 @@ class _DetailsDialog extends StatelessWidget {
                 ),
               ),
             ),
-            const Divider(height: 1),
+            Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 12, 18, 14),
+              padding: EdgeInsets.fromLTRB(22, 12, 18, 14),
               child: Row(
                 children: [
                   if (entry.isCustom)
@@ -446,21 +448,21 @@ class _DetailsDialog extends StatelessWidget {
                           final ok = await showDialog<bool>(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: const Text('删除自定义菜单项'),
+                              title: Text('删除自定义菜单项'),
                               content: Text('确定删除「${entry.title}」吗？'),
                               actions: [
                                 PressableScale(
                                   child: TextButton(
                                     onPressed: () =>
                                         Navigator.pop(context, false),
-                                    child: const Text('取消'),
+                                    child: Text('取消'),
                                   ),
                                 ),
                                 PressableScale(
                                   child: FilledButton(
                                     onPressed: () =>
                                         Navigator.pop(context, true),
-                                    child: const Text('删除'),
+                                    child: Text('删除'),
                                   ),
                                 ),
                               ],
@@ -473,21 +475,21 @@ class _DetailsDialog extends StatelessWidget {
                             }
                           }
                         },
-                        icon: const Icon(Icons.delete_outline_rounded, size: 17),
-                        label: const Text('删除'),
+                        icon: Icon(Icons.delete_outline_rounded, size: 17),
+                        label: Text('删除'),
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.red,
                         ),
                       ),
                     ),
-                  const Spacer(),
+                  Spacer(),
                   PressableScale(
                     child: TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('关闭'),
+                      child: Text('关闭'),
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   PressableScale(
                     child: FilledButton(
                       onPressed: () {
@@ -523,19 +525,19 @@ class _DetailsDialog extends StatelessWidget {
     if (entry.isSendTo) return AppColors.amberSoft;
     if (entry.isCustom) return AppColors.tealSoft;
     if (entry.isOrphan) return AppColors.redSoft;
-    return const Color(0xFFF0F2F5);
+    return AppColors.cardMuted;
   }
 }
 
 class _DetailLine extends StatelessWidget {
-  const _DetailLine({required this.row});
+  _DetailLine({required this.row});
 
   final DetailRow row;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -543,34 +545,34 @@ class _DetailLine extends StatelessWidget {
             width: 78,
             child: Text(
               row.label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 height: 1.5,
                 color: AppColors.textTertiary,
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           Expanded(
             child: SelectableText(
               row.value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 height: 1.5,
                 color: AppColors.textSecondary,
               ),
             ),
           ),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           InkWell(
             onTap: () {
               Clipboard.setData(ClipboardData(text: row.value));
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('已复制到剪贴板')),
+                SnackBar(content: Text('已复制到剪贴板')),
               );
             },
             borderRadius: BorderRadius.circular(5),
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.all(4),
               child: Icon(
                 Icons.copy_rounded,
@@ -586,7 +588,7 @@ class _DetailLine extends StatelessWidget {
 }
 
 class _CustomEntryDialog extends StatefulWidget {
-  const _CustomEntryDialog({required this.state});
+  _CustomEntryDialog({required this.state});
 
   final AppState state;
 
@@ -617,11 +619,11 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
       backgroundColor: Colors.transparent,
       child: Container(
         width: 540,
-        padding: const EdgeInsets.all(22),
+        padding: EdgeInsets.all(22),
         decoration: BoxDecoration(
           color: AppColors.card,
           borderRadius: BorderRadius.circular(20),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
               color: Color(0x26000000),
               blurRadius: 40,
@@ -635,40 +637,45 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
           children: [
             Row(
               children: [
-                const Icon(Icons.add_circle_outline_rounded,
+                Icon(Icons.add_circle_outline_rounded,
                     size: 20, color: AppColors.accent),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Text(
                   '新建自定义菜单项',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const Spacer(),
+                Spacer(),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, size: 18),
+                  icon: Icon(Icons.close_rounded, size: 18),
                   color: AppColors.textTertiary,
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             _fieldLabel('显示名称'),
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             TextField(
               controller: _label,
               autofocus: true,
-              decoration: const InputDecoration(hintText: '例如：用 VS Code 打开'),
+              decoration: InputDecoration(
+                hintText: translateForLocale(
+                  '例如：用 VS Code 打开',
+                  Localizations.localeOf(context).languageCode,
+                ),
+              ),
             ),
-            const SizedBox(height: 13),
+            SizedBox(height: 13),
             _fieldLabel('命令'),
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             TextField(
               controller: _command,
-              style: const TextStyle(fontSize: 12),
-              decoration: const InputDecoration(
+              style: TextStyle(fontSize: 12),
+              decoration: InputDecoration(
                 hintText: 'C:\\Windows\\System32\\notepad.exe "%1"',
               ),
             ),
-            const SizedBox(height: 13),
+            SizedBox(height: 13),
             Row(
               children: [
                 Expanded(
@@ -676,12 +683,12 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _fieldLabel('作用位置'),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         initialValue: _scope,
                         isExpanded: true,
-                        decoration: const InputDecoration(),
-                        items: const [
+                        decoration: InputDecoration(),
+                        items: [
                           DropdownMenuItem(value: '*', child: Text('所有文件')),
                           DropdownMenuItem(
                               value: 'Directory', child: Text('文件夹')),
@@ -698,18 +705,18 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _fieldLabel('图标（可选）'),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6),
                       TextField(
                         controller: _icon,
-                        style: const TextStyle(fontSize: 12),
-                        decoration: const InputDecoration(
-                          hintText: 'exe 或 ico 路径',
+                        style: TextStyle(fontSize: 12),
+                        decoration: InputDecoration(
+                          hintText: translateForLocale('exe 或 ico 路径', Localizations.localeOf(context).languageCode),
                         ),
                       ),
                     ],
@@ -717,7 +724,7 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             CheckboxListTile(
               value: _extended,
               onChanged: (value) =>
@@ -725,34 +732,34 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
               dense: true,
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
-              title: const Text(
+              title: Text(
                 '仅在按住 Shift 时显示',
                 style: TextStyle(fontSize: 12),
               ),
             ),
             if (_error != null) ...[
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               Text(
                 _error!,
-                style: const TextStyle(fontSize: 11, color: AppColors.red),
+                style: TextStyle(fontSize: 11, color: AppColors.red),
               ),
             ],
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 PressableScale(
                   child: TextButton(
                     onPressed: _saving ? null : () => Navigator.pop(context),
-                    child: const Text('取消'),
+                    child: Text('取消'),
                   ),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 PressableScale(
                   child: FilledButton(
                     onPressed: _saving ? null : _save,
                     child: _saving
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 16,
                             height: 16,
                             child: CircularProgressIndicator(
@@ -760,7 +767,7 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('创建'),
+                      : Text('创建'),
                   ),
                 ),
               ],
@@ -774,7 +781,7 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
   Widget _fieldLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 11.5,
         fontWeight: FontWeight.w600,
         color: AppColors.textSecondary,

@@ -28,7 +28,7 @@ class BackendResult {
 
   List<MenuEntry> get entries {
     final value = data?['entries'];
-    if (value is! List) return const <MenuEntry>[];
+    if (value is! List) return <MenuEntry>[];
     return value
         .whereType<Map>()
         .map((item) => MenuEntry.fromJson(
@@ -66,7 +66,7 @@ class BackendService {
 
   BackendService._();
 
-  static const String _assetPath = 'assets/backend/cmm_helper.exe';
+  static String _assetPath = 'assets/backend/cmm_helper.exe';
   String? _helperPath;
   Directory? _workDir;
   bool _bundledHelper = false;
@@ -188,7 +188,7 @@ class BackendService {
       final stderrFuture = process.stderr.transform(utf8.decoder).join();
       var timedOut = false;
       try {
-        await process.exitCode.timeout(const Duration(seconds: 60));
+        await process.exitCode.timeout(Duration(seconds: 60));
       } on TimeoutException {
         timedOut = true;
         process.kill();

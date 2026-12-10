@@ -15,8 +15,8 @@ class AppState extends ChangeNotifier {
   final BackendService backend = BackendService.instance;
 
   ScanData? scan;
-  List<MenuEntry> fileTypeEntries = const <MenuEntry>[];
-  AppSettings settings = const AppSettings();
+  List<MenuEntry> fileTypeEntries = <MenuEntry>[];
+  AppSettings settings = AppSettings();
   UpdateInfo? availableUpdate;
 
   NavSection section = NavSection.dashboard;
@@ -96,9 +96,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<MenuEntry> get allEntries => scan?.entries ?? const <MenuEntry>[];
+  List<MenuEntry> get allEntries => scan?.entries ?? <MenuEntry>[];
 
-  List<FileTypeOption> get fileTypes => scan?.fileTypes ?? const <FileTypeOption>[];
+  List<FileTypeOption> get fileTypes => scan?.fileTypes ?? <FileTypeOption>[];
 
   List<MenuEntry> get baseEntries {
     if (section == NavSection.fileTypes) return fileTypeEntries;
@@ -144,7 +144,7 @@ class AppState extends ChangeNotifier {
 
   bool get elevated => scan?.elevated == true;
 
-  List<HistoryItem> get history => scan?.history ?? const <HistoryItem>[];
+  List<HistoryItem> get history => scan?.history ?? <HistoryItem>[];
 
   String get dataDir => scan?.dataDir ?? '';
 
@@ -312,13 +312,13 @@ class AppState extends ChangeNotifier {
       final result = await backend.fileType(key);
       if (!result.ok) {
         _toast(result.message.isEmpty ? '读取文件类型失败' : result.message, error: true);
-        fileTypeEntries = const <MenuEntry>[];
+        fileTypeEntries = <MenuEntry>[];
       } else {
         fileTypeEntries = result.entries;
       }
     } catch (error) {
       _toast('读取文件类型失败：$error', error: true);
-      fileTypeEntries = const <MenuEntry>[];
+      fileTypeEntries = <MenuEntry>[];
     } finally {
       fileTypeLoading = false;
       notifyListeners();
@@ -427,7 +427,7 @@ class AppState extends ChangeNotifier {
         return false;
       }
       _toast('正在以管理员身份重新启动…');
-      Future<void>.delayed(const Duration(milliseconds: 900), () => exit(0));
+      Future<void>.delayed(Duration(milliseconds: 900), () => exit(0));
       return true;
     } catch (error) {
       _toast('无法获取管理员权限：$error', error: true);
@@ -465,11 +465,33 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> setAutoCheckUpdates(bool value) async {
-    settings = settings.copyWith(autoCheckUpdates: value);
-    await settings.save();
+  Future<void> _applySettings(AppSettings value) async {
+    settings = value;
     notifyListeners();
+    await settings.save();
   }
+
+  Future<void> setAutoCheckUpdates(bool value) =>
+      _applySettings(settings.copyWith(autoCheckUpdates: value));
+
+  Future<void> setThemeMode(String value) =>
+      _applySettings(settings.copyWith(themeMode: value));
+
+  Future<void> setAccentColor(int value) =>
+      _applySettings(settings.copyWith(accentColor: value));
+
+  Future<void> setFontFamily(String value) =>
+      _applySettings(settings.copyWith(fontFamily: value));
+
+  Future<void> setTextScale(double value) => _applySettings(
+        settings.copyWith(textScale: value.clamp(0.85, 1.3)),
+      );
+
+  Future<void> setLanguage(String value) =>
+      _applySettings(settings.copyWith(language: value));
+
+  Future<void> setSidebarCollapsed(bool value) =>
+      _applySettings(settings.copyWith(sidebarCollapsed: value));
 
   Future<void> setUpdateChannel(String value) async {
     settings = settings.copyWith(updateChannel: value);
