@@ -14,6 +14,11 @@ const Map<String, String> _english = {
   '按文件类型': 'By file type',
   'Win11 现代菜单': 'Windows 11 modern menu',
   'Win11 现代': 'Windows 11 modern',
+  '现代菜单': 'Modern menu',
+  '生效中': 'Active',
+  '已撤销': 'Undone',
+  '本工具专注于右键菜单注册项。系统级项目将以锁标识，提升管理员权限后可修改。':
+      'This tool manages context-menu registrations. System-level items are marked with a lock and require elevation.',
   '经典菜单': 'Classic menu',
   '经典菜单命令': 'Classic commands',
   'Shell 扩展': 'Shell extensions',
@@ -296,6 +301,13 @@ String translateForLocale(String source, String languageCode) {
   final direct = _english[source];
   if (direct != null) return direct;
 
+  if (source.startsWith('启用 ')) {
+    return 'Enabled ${translateForLocale(source.substring(3), 'en')}';
+  }
+  if (source.startsWith('禁用 ')) {
+    return 'Disabled ${translateForLocale(source.substring(3), 'en')}';
+  }
+
   final count = RegExp(r'^(\d+) 项$').firstMatch(source);
   if (count != null) return '${count.group(1)} items';
 
@@ -354,6 +366,9 @@ String translateForLocale(String source, String languageCode) {
     '通过 Code 打开': 'Open with Code',
     '询问 Copilot': 'Ask Copilot',
     '记事本': 'Notepad',
+    '生效中': 'Active',
+    '已撤销': 'Undone',
+    '现代菜单': 'Modern menu',
     '右键菜单管理器': 'RightClickMenuManager',
   };
   for (final entry in replacements.entries) {
