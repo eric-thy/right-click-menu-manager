@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -27,10 +28,12 @@ Future<void> main() async {
         titleBarStyle: TitleBarStyle.hidden,
         title: '右键菜单管理器',
       );
-      await windowManager.waitUntilReadyToShow(options, () async {
-        await windowManager.show();
-        await windowManager.focus();
-      });
+      unawaited(
+        windowManager.waitUntilReadyToShow(options, () async {
+          await windowManager.show();
+          await windowManager.focus();
+        }),
+      );
     } catch (_) {}
   }
   runApp(const RightClickMenuManagerApp());
