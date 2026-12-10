@@ -6,6 +6,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../update_service.dart';
 import '../widgets/common.dart';
+import '../widgets/motion.dart';
 import 'settings_page.dart';
 
 class AboutPage extends StatelessWidget {
@@ -17,10 +18,10 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final update = state.availableUpdate;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(30, 26, 30, 30),
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          constraints: const BoxConstraints(maxWidth: 720),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -36,7 +37,7 @@ class AboutPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 26),
+              const SizedBox(height: 20),
               Center(
                 child: Column(
                   children: [
@@ -58,7 +59,7 @@ class AboutPage extends StatelessWidget {
                       ),
                       child: Image.asset('assets/app.png', fit: BoxFit.contain),
                     ),
-                    const SizedBox(height: 15),
+                    const SizedBox(height: 12),
                     const Text(
                       appName,
                       style: TextStyle(
@@ -112,9 +113,9 @@ class AboutPage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 13),
+                    const SizedBox(height: 10),
                     const Text(
-                      '基于 Flutter 的 Windows 11 右键菜单管理工具，\n简单、可逆、无广告。',
+                      'Windows 11 右键菜单管理工具，\n简单、可逆、无广告。',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
@@ -122,23 +123,27 @@ class AboutPage extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 17),
-                    OutlinedButton.icon(
-                      onPressed: state.checkingUpdate
-                          ? null
-                          : () => _checkUpdate(context),
-                      icon: state.checkingUpdate
-                          ? const SizedBox(
-                              width: 15,
-                              height: 15,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.refresh_rounded, size: 16),
-                      label: Text(state.checkingUpdate ? '正在检查…' : '检查更新'),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 17,
-                          vertical: 12,
+                    const SizedBox(height: 14),
+                    PressableScale(
+                      child: OutlinedButton.icon(
+                        onPressed: state.checkingUpdate
+                            ? null
+                            : () => _checkUpdate(context),
+                        icon: state.checkingUpdate
+                            ? const SizedBox(
+                                width: 15,
+                                height: 15,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.refresh_rounded, size: 16),
+                        label:
+                            Text(state.checkingUpdate ? '正在检查…' : '检查更新'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 10,
+                          ),
                         ),
                       ),
                     ),
@@ -159,7 +164,7 @@ class AboutPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 29),
+              const SizedBox(height: 20),
               const SectionLabel('更新'),
               SurfaceCard(
                 padding: const EdgeInsets.all(6),
@@ -224,7 +229,7 @@ class AboutPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 18),
               const SectionLabel('更多'),
               SurfaceCard(
                 padding: const EdgeInsets.all(6),
@@ -268,10 +273,10 @@ class AboutPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 18),
               Center(
                 child: Text(
-                  '$appName  ·  Flutter Windows  ·  $appLicense',
+                  '$appName  ·  Windows  ·  $appLicense',
                   style: const TextStyle(
                     fontSize: 10,
                     color: AppColors.textTertiary,
@@ -319,21 +324,24 @@ class _BackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.card,
-      shape: const CircleBorder(
-        side: BorderSide(color: AppColors.border),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: const SizedBox(
-          width: 36,
-          height: 36,
-          child: Icon(
-            Icons.arrow_back_rounded,
-            size: 17,
-            color: AppColors.textSecondary,
+    return PressableScale(
+      pressedScale: 0.93,
+      child: Material(
+        color: AppColors.card,
+        shape: const CircleBorder(
+          side: BorderSide(color: AppColors.border),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: const SizedBox(
+            width: 36,
+            height: 36,
+            child: Icon(
+              Icons.arrow_back_rounded,
+              size: 17,
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
       ),
@@ -424,57 +432,61 @@ class _LinkRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onTap,
+    return PressableScale(
+      pressedScale: 0.985,
+      child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(13, 11, 12, 11),
-          child: Row(
-            children: [
-              Container(
-                width: 31,
-                height: 31,
-                decoration: BoxDecoration(
-                  color: background,
-                  borderRadius: BorderRadius.circular(9),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          hoverColor: const Color(0xFFF5F6F8),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(13, 10, 12, 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 31,
+                  height: 31,
+                  decoration: BoxDecoration(
+                    color: background,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Icon(icon, size: 15, color: color),
                 ),
-                child: Icon(icon, size: 15, color: color),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.text,
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.text,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 9.5,
-                        color: AppColors.textTertiary,
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 9.5,
+                          color: AppColors.textTertiary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const Icon(
-                Icons.open_in_new_rounded,
-                size: 14,
-                color: AppColors.textTertiary,
-              ),
-            ],
+                const Icon(
+                  Icons.open_in_new_rounded,
+                  size: 14,
+                  color: AppColors.textTertiary,
+                ),
+              ],
+            ),
           ),
         ),
       ),

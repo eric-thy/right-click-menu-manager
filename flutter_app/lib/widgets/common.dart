@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../models.dart';
 import '../theme.dart';
+import 'motion.dart';
 
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(18),
-    this.radius = 18,
+    this.padding = const EdgeInsets.all(16),
+    this.radius = 16,
     this.color = AppColors.card,
     this.onTap,
     this.clipBehavior = Clip.antiAlias,
@@ -24,13 +25,14 @@ class SurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = Padding(padding: padding, child: child);
-    return Material(
+    final card = Material(
       color: color,
       borderRadius: BorderRadius.circular(radius),
       clipBehavior: clipBehavior,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(radius),
+        hoverColor: const Color(0xFFF7F8FA),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(radius),
@@ -47,6 +49,8 @@ class SurfaceCard extends StatelessWidget {
         ),
       ),
     );
+    if (onTap == null) return card;
+    return PressableScale(pressedScale: 0.988, child: card);
   }
 }
 
@@ -108,7 +112,7 @@ class SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 2, bottom: 10),
+      padding: const EdgeInsets.only(left: 2, bottom: 8),
       child: Row(
         children: [
           Text(
@@ -143,29 +147,32 @@ class IconActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onPressed,
+    return PressableScale(
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: background,
           borderRadius: BorderRadius.circular(12),
-          child: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Center(
-              child: busy
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(icon, size: 19, color: AppColors.textSecondary),
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(12),
+            hoverColor: const Color(0xFFF0F2F5),
+            child: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Center(
+                child: busy
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(icon, size: 19, color: AppColors.textSecondary),
+              ),
             ),
           ),
         ),
@@ -254,36 +261,49 @@ class SegmentFilter extends StatelessWidget {
           final count = counts?[item.key];
           return Padding(
             padding: const EdgeInsets.only(right: 2),
-            child: Material(
-              color: selected ? AppColors.card : Colors.transparent,
-              borderRadius: BorderRadius.circular(9),
-              child: InkWell(
-                onTap: () => onChanged(item.key),
+            child: PressableScale(
+              pressedScale: 0.96,
+              child: Material(
+                color: Colors.transparent,
                 borderRadius: BorderRadius.circular(9),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(9),
-                    boxShadow: selected
-                        ? const [
-                            BoxShadow(
-                              color: Color(0x0D000000),
-                              blurRadius: 4,
-                              offset: Offset(0, 1),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Text(
-                    count == null ? item.value : '${item.value}  $count',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight:
-                          selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected
-                          ? AppColors.text
-                          : AppColors.textSecondary,
+                child: InkWell(
+                  onTap: () => onChanged(item.key),
+                  borderRadius: BorderRadius.circular(9),
+                  hoverColor: const Color(0x0F000000),
+                  child: AnimatedContainer(
+                    duration: Motion.normal,
+                    curve: Motion.smooth,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected ? AppColors.card : Colors.transparent,
+                      borderRadius: BorderRadius.circular(9),
+                      boxShadow: selected
+                          ? const [
+                              BoxShadow(
+                                color: Color(0x0D000000),
+                                blurRadius: 4,
+                                offset: Offset(0, 1),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: AnimatedDefaultTextStyle(
+                      duration: Motion.normal,
+                      curve: Motion.smooth,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight:
+                            selected ? FontWeight.w600 : FontWeight.w500,
+                        color: selected
+                            ? AppColors.text
+                            : AppColors.textSecondary,
+                      ),
+                      child: Text(
+                        count == null ? item.value : '${item.value}  $count',
+                      ),
                     ),
                   ),
                 ),
@@ -413,8 +433,11 @@ class EntryTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onDetails,
+        hoverColor: const Color(0xFFF7F8FA),
+        splashColor: const Color(0x0D3F6BF3),
+        highlightColor: Colors.transparent,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           child: Row(
             children: [
               EntryAvatar(entry: entry),

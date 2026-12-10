@@ -69,9 +69,24 @@ class BackendService {
   static const String _assetPath = 'assets/backend/cmm_helper.exe';
   String? _helperPath;
   Directory? _workDir;
+  bool _bundledHelper = false;
 
   Future<void> ensureReady() async {
     if (_helperPath != null && File(_helperPath!).existsSync()) return;
+
+    // The Windows CMake install copies the bridge next to the executable. This
+    // is the normal path and avoids writing executables into AppData.
+    final exeDir = File(Platform.resolvedExecutable).parent;
+    final bundled = File(
+      '${exeDir.path}${Platform.pathSeparator}cmm_helper.exe',
+    );
+    if (await bundled.exists()) {
+      _helperPath = bundled.path;
+      _workDir = exeDir;
+      _bundledHelper = true;
+      return;
+    }
+
     final bytes = await rootBundle.load(_assetPath);
     final data = bytes.buffer.asUint8List();
 
@@ -115,8 +130,14 @@ class BackendService {
     try {
       return await _invokeAt(_helperPath!, _workDir!, command, options);
     } catch (error) {
-      // Some managed environments prevent launching binaries from the
-      // user profile. Retry from the temporary directory once.
+      // A development build may not have the bridge beside the executable.
+      // Fall back to extracting it, but never mask a failure of the shipped
+      // bridge with a second, restricted path.
+      if (_bundledHelper) {
+        throw BackendException(
+          error is BackendException ? error.message : '无法启动扫描组件：$error',
+        );
+      }
       final temp = Platform.environment['TEMP'] ??
           Platform.environment['TMP'] ??
           Directory.systemTemp.path;

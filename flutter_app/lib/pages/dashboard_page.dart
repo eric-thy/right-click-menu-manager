@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/motion.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key, required this.state});
@@ -14,7 +15,7 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scan = state.scan;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(30, 26, 30, 30),
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1120),
@@ -33,14 +34,14 @@ class DashboardPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 18),
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final cardWidth =
-                      (constraints.maxWidth - 3 * 12).clamp(150.0, 260.0) / 1;
+                  final cardWidth = ((constraints.maxWidth - 30) / 4)
+                      .clamp(150.0, 260.0);
                   return Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
+                    spacing: 10,
+                    runSpacing: 10,
                     children: [
                       SizedBox(
                         width: cardWidth,
@@ -93,7 +94,7 @@ class DashboardPage extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 26),
+              const SizedBox(height: 20),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -124,7 +125,7 @@ class DashboardPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     flex: 2,
                     child: Column(
@@ -187,7 +188,7 @@ class DashboardPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 26),
+              const SizedBox(height: 20),
               const SectionLabel('安全与可逆性'),
               SurfaceCard(
                 padding: const EdgeInsets.all(18),
@@ -234,10 +235,12 @@ class DashboardPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    TextButton(
-                      onPressed: () =>
-                          state.selectSection(NavSection.settings),
-                      child: const Text('查看备份'),
+                    PressableScale(
+                      child: TextButton(
+                        onPressed: () =>
+                            state.selectSection(NavSection.settings),
+                        child: const Text('查看备份'),
+                      ),
                     ),
                   ],
                 ),
@@ -270,7 +273,7 @@ class _HistoryRow extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
           child: Row(
             children: [
               Container(
@@ -362,28 +365,31 @@ class _QuickChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: const Color(0xFFF5F6F8),
-      borderRadius: BorderRadius.circular(9),
-      child: InkWell(
-        onTap: onTap,
+    return PressableScale(
+      pressedScale: 0.96,
+      child: Material(
+        color: const Color(0xFFF5F6F8),
         borderRadius: BorderRadius.circular(9),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 14, color: AppColors.textSecondary),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(9),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 14, color: AppColors.textSecondary),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:window_manager/legacy.dart';
 
 import 'app_state.dart';
 import 'models.dart';
@@ -7,10 +10,29 @@ import 'pages/dashboard_page.dart';
 import 'pages/entries_page.dart';
 import 'pages/settings_page.dart';
 import 'theme.dart';
+import 'widgets/motion.dart';
 import 'widgets/sidebar.dart';
+import 'widgets/title_bar.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (Platform.isWindows) {
+    try {
+      await windowManager.ensureInitialized();
+      const options = WindowOptions(
+        size: Size(1280, 820),
+        minimumSize: Size(1080, 700),
+        center: true,
+        backgroundColor: const Color(0xFFF2F3F5),
+        titleBarStyle: TitleBarStyle.hidden,
+        title: '右键菜单管理器',
+      );
+      await windowManager.waitUntilReadyToShow(options, () async {
+        await windowManager.show();
+        await windowManager.focus();
+      });
+    } catch (_) {}
+  }
   runApp(const RightClickMenuManagerApp());
 }
 
@@ -54,25 +76,32 @@ class _AppShellState extends State<AppShell> {
         return Scaffold(
           body: Stack(
             children: [
-              Row(
+              Column(
                 children: [
-                  AppSidebar(
-                    state: _state,
-                    onSelect: _state.selectSection,
-                  ),
+                  const AppTitleBar(),
                   Expanded(
-                    child: Container(
-                      color: AppColors.background,
-                      child: Column(
-                        children: [
-                          if (_state.refreshing)
-                            const LinearProgressIndicator(
-                              minHeight: 2,
-                              backgroundColor: Colors.transparent,
+                    child: Row(
+                      children: [
+                        AppSidebar(
+                          state: _state,
+                          onSelect: _state.selectSection,
+                        ),
+                        Expanded(
+                          child: Container(
+                            color: AppColors.background,
+                            child: Column(
+                              children: [
+                                if (_state.refreshing)
+                                  const LinearProgressIndicator(
+                                    minHeight: 2,
+                                    backgroundColor: Colors.transparent,
+                                  ),
+                                Expanded(child: _content()),
+                              ],
                             ),
-                          Expanded(child: _content()),
-                        ],
-                      ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -94,26 +123,25 @@ class _AppShellState extends State<AppShell> {
   }
 
   Widget _content() {
+    late final Widget view;
+    late final String key;
     if (_state.isLoading) {
-      return const _LoadingView();
+      view = const _LoadingView();
+      key = 'loading';
+    } else if (_state.fatalError != null && _state.scan == null) {
+      view = _FatalView(message: _state.fatalError!, onRetry: _state.refresh);
+      key = 'fatal';
+    } else {
+      view = switch (_state.section) {
+        NavSection.dashboard => DashboardPage(state: _state),
+        NavSection.settings => SettingsPage(state: _state),
+        NavSection.about => AboutPage(state: _state),
+        _ => EntriesPage(state: _state),
+      };
+      key = _state.section.name;
     }
-    if (_state.fatalError != null && _state.scan == null) {
-      return _FatalView(message: _state.fatalError!, onRetry: _state.refresh);
-    }
-    final page = switch (_state.section) {
-      NavSection.dashboard => DashboardPage(state: _state),
-      NavSection.settings => SettingsPage(state: _state),
-      NavSection.about => AboutPage(state: _state),
-      _ => EntriesPage(state: _state),
-    };
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 160),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      child: KeyedSubtree(
-        key: ValueKey(_state.section),
-        child: page,
-      ),
+    return SmoothSwitcher(
+      child: KeyedSubtree(key: ValueKey(key), child: view),
     );
   }
 

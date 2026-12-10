@@ -6,6 +6,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../update_service.dart';
 import '../widgets/common.dart';
+import '../widgets/motion.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.state});
@@ -17,10 +18,10 @@ class SettingsPage extends StatelessWidget {
     final elevated = state.elevated;
     final classic = state.scan?.classicMenu == true;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(30, 26, 30, 30),
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 900),
+          constraints: const BoxConstraints(maxWidth: 860),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -36,7 +37,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
               const SectionLabel('权限'),
               SurfaceCard(
                 child: _SettingsRow(
@@ -79,7 +80,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
               const SectionLabel('右键菜单样式'),
               SurfaceCard(
                 padding: const EdgeInsets.all(8),
@@ -107,7 +108,7 @@ class SettingsPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
               const SectionLabel('资源管理器'),
               SurfaceCard(
                 padding: const EdgeInsets.all(8),
@@ -139,7 +140,7 @@ class SettingsPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
               const SectionLabel('备份与恢复'),
               SurfaceCard(
                 padding: const EdgeInsets.all(8),
@@ -201,7 +202,7 @@ class SettingsPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
               const SectionLabel('关于与更新'),
               SurfaceCard(
                 padding: const EdgeInsets.all(8),
@@ -212,7 +213,7 @@ class SettingsPage extends StatelessWidget {
                       iconColor: AppColors.accent,
                       iconBackground: AppColors.accentSoft,
                       title: '右键菜单管理器',
-                      subtitle: 'v$appVersion  ·  $appLicense  ·  Flutter Windows',
+                      subtitle: 'v$appVersion  ·  $appLicense  ·  Windows',
                       trailing: TextButton(
                         onPressed: () =>
                             state.selectSection(NavSection.about),
@@ -246,7 +247,7 @@ class SettingsPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
               const Text(
                 '本工具只修改右键菜单注册项，不修改文件关联、默认应用或系统服务。'
                 ' 签名与 SmartScreen 说明见“关于”。',
@@ -272,13 +273,17 @@ class SettingsPage extends StatelessWidget {
           '提升权限后可以修改系统级右键菜单。Windows 会显示 UAC 确认提示。',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+          PressableScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('取消'),
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('继续'),
+          PressableScale(
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('继续'),
+            ),
           ),
         ],
       ),
@@ -296,13 +301,17 @@ class SettingsPage extends StatelessWidget {
         title: const Text('需要重启资源管理器'),
         content: const Text('菜单样式已切换，重启资源管理器后才会生效。'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('稍后'),
+          PressableScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('稍后'),
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('立即重启'),
+          PressableScale(
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('立即重启'),
+            ),
           ),
         ],
       ),
@@ -319,13 +328,17 @@ class SettingsPage extends StatelessWidget {
           '资源管理器会短暂关闭并自动恢复，当前打开的文件夹窗口会被关闭。',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+          PressableScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('取消'),
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('重启'),
+          PressableScale(
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('重启'),
+            ),
           ),
         ],
       ),
@@ -343,13 +356,17 @@ class SettingsPage extends StatelessWidget {
           ' 这不会卸载任何软件。',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+          PressableScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('取消'),
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('恢复全部'),
+          PressableScale(
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('恢复全部'),
+            ),
           ),
         ],
       ),
@@ -430,7 +447,7 @@ class _SettingsRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          trailing,
+          PressableScale(child: trailing),
         ],
       ),
     );
@@ -458,10 +475,12 @@ class _SettingsChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
+    return PressableScale(
+      pressedScale: 0.98,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
@@ -524,7 +543,8 @@ class _SettingsChoice extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -637,16 +657,20 @@ class UpdateAvailableDialog extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('稍后'),
+                PressableScale(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('稍后'),
+                  ),
                 ),
                 const SizedBox(width: 6),
-                FilledButton(
-                  onPressed: () {
-                    state.openExternal(info.url);
-                  },
-                  child: const Text('打开发布页'),
+                PressableScale(
+                  child: FilledButton(
+                    onPressed: () {
+                      state.openExternal(info.url);
+                    },
+                    child: const Text('打开发布页'),
+                  ),
                 ),
               ],
             ),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
-import '../constants.dart';
 import '../models.dart';
 import '../theme.dart';
+import 'motion.dart';
 
 class AppSidebar extends StatelessWidget {
   const AppSidebar({
@@ -22,7 +22,7 @@ class AppSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: compact ? 76 : 252,
+      width: compact ? 72 : 236,
       decoration: const BoxDecoration(
         color: AppColors.sidebar,
         border: Border(right: BorderSide(color: AppColors.border)),
@@ -32,53 +32,15 @@ class AppSidebar extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(compact ? 14 : 18, 20, 12, 14),
-              child: compact
-                  ? _compactBrand()
-                  : Row(
-                      children: [
-                        _brandIcon(),
-                        const SizedBox(width: 11),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                appName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  height: 1.2,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -0.2,
-                                  color: AppColors.text,
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                'v$appVersion  ·  Flutter',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: AppColors.textTertiary,
-                                  letterSpacing: 0.1,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
+            const SizedBox(height: 10),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(compact ? 10 : 12, 2, 12, 12),
+                padding: EdgeInsets.fromLTRB(compact ? 9 : 11, 2, 11, 10),
                 children: [
                   for (final group in _groups) ...[
                     if (!compact)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 14, 10, 7),
+                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 5),
                         child: Text(
                           group,
                           style: const TextStyle(
@@ -108,7 +70,7 @@ class AppSidebar extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(compact ? 10 : 14, 4, 14, 14),
+              padding: EdgeInsets.fromLTRB(compact ? 9 : 12, 4, 12, 12),
               child: compact
                   ? _permissionDot()
                   : _permissionCard(context),
@@ -123,30 +85,6 @@ class AppSidebar extends StatelessWidget {
     return section != NavSection.dashboard &&
         section != NavSection.settings &&
         section != NavSection.about;
-  }
-
-  Widget _brandIcon() {
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x12000000),
-            blurRadius: 12,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(4),
-      child: Image.asset('assets/app.png', fit: BoxFit.contain),
-    );
-  }
-
-  Widget _compactBrand() {
-    return Center(child: _brandIcon());
   }
 
   Widget _permissionDot() {
@@ -213,7 +151,7 @@ class AppSidebar extends StatelessWidget {
           const Icon(
             Icons.circle,
             size: 6,
-            color: AppColors.green,
+            color: AppColors.textTertiary,
           ),
         ],
       ),
@@ -242,83 +180,102 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = selected ? AppColors.text : AppColors.textSecondary;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Material(
-        color: selected ? AppColors.sidebarSelected : Colors.transparent,
-        borderRadius: BorderRadius.circular(9),
-        child: InkWell(
-          onTap: onTap,
+      padding: const EdgeInsets.only(bottom: 1),
+      child: PressableScale(
+        pressedScale: 0.97,
+        child: Material(
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(9),
-          child: Container(
-            height: compact ? 42 : 38,
-            padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 10),
-            child: Row(
-              mainAxisAlignment: compact
-                  ? MainAxisAlignment.center
-                  : MainAxisAlignment.start,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Icon(
-                      spec.icon,
-                      size: 18,
-                      color: selected ? AppColors.text : AppColors.textSecondary,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(9),
+            hoverColor: const Color(0x14000000),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 190),
+              curve: Motion.smooth,
+              height: compact ? 38 : 35,
+              padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 10),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.sidebarSelected : Colors.transparent,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Row(
+                mainAxisAlignment: compact
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(
+                        spec.icon,
+                        size: 17,
+                        color: selected
+                            ? AppColors.text
+                            : AppColors.textSecondary,
+                      ),
+                      if (showUpdateDot)
+                        Positioned(
+                          right: -3,
+                          top: -2,
+                          child: Container(
+                            width: 6,
+                            height: 6,
+                            decoration: const BoxDecoration(
+                              color: AppColors.accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (!compact) ...[
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 190),
+                        curve: Motion.smooth,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.2,
+                          fontWeight:
+                              selected ? FontWeight.w600 : FontWeight.w500,
+                          color: foreground,
+                        ),
+                        child: Text(
+                          spec.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ),
-                    if (showUpdateDot)
-                      Positioned(
-                        right: -3,
-                        top: -2,
-                        child: Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: AppColors.accent,
-                            shape: BoxShape.circle,
+                    if (count != null)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 190),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? Colors.white.withValues(alpha: 0.7)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: Text(
+                          '$count',
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w500,
+                            color: selected
+                                ? AppColors.textSecondary
+                                : AppColors.textTertiary,
                           ),
                         ),
                       ),
                   ],
-                ),
-                if (!compact) ...[
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      spec.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.2,
-                        fontWeight:
-                            selected ? FontWeight.w600 : FontWeight.w500,
-                        color: foreground,
-                      ),
-                    ),
-                  ),
-                  if (count != null)
-                    Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? Colors.white.withValues(alpha: 0.7)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      child: Text(
-                        '$count',
-                        style: TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w500,
-                          color: selected
-                              ? AppColors.textSecondary
-                              : AppColors.textTertiary,
-                        ),
-                      ),
-                    ),
                 ],
-              ],
+              ),
             ),
           ),
         ),

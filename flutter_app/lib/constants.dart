@@ -2,7 +2,6 @@ const String appName = '右键菜单管理器';
 const String appVersion = '1.0.1';
 const int appBuild = 101;
 const String appLicense = 'MIT';
-const String appEdition = 'Flutter 版';
 
 const String repoOwner = 'eric-thy';
 const String repoName = 'right-click-menu-manager';

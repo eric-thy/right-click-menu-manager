@@ -5,6 +5,7 @@ import '../app_state.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/motion.dart';
 
 class EntriesPage extends StatefulWidget {
   const EntriesPage({super.key, required this.state});
@@ -39,7 +40,7 @@ class _EntriesPageState extends State<EntriesPage> {
     final enabledCount = base.where((entry) => entry.enabled).length;
     final disabledCount = base.length - enabledCount;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(30, 26, 30, 26),
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -48,17 +49,19 @@ class _EntriesPageState extends State<EntriesPage> {
             subtitle: '${spec.subtitle}  ·  ${base.length} 项',
             actions: [
               if (state.section == NavSection.custom)
-                FilledButton.tonalIcon(
-                  onPressed: () => _showCustomDialog(context),
-                  icon: const Icon(Icons.add_rounded, size: 17),
-                  label: const Text('新建菜单项'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.card,
-                    foregroundColor: AppColors.text,
-                    side: const BorderSide(color: AppColors.border),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
+                PressableScale(
+                  child: FilledButton.tonalIcon(
+                    onPressed: () => _showCustomDialog(context),
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: const Text('新建菜单项'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.card,
+                      foregroundColor: AppColors.text,
+                      side: const BorderSide(color: AppColors.border),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 13,
+                        vertical: 10,
+                      ),
                     ),
                   ),
                 ),
@@ -70,7 +73,7 @@ class _EntriesPageState extends State<EntriesPage> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           Row(
             children: [
               SegmentFilter(
@@ -93,44 +96,53 @@ class _EntriesPageState extends State<EntriesPage> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Expanded(
             child: Stack(
               children: [
                 SurfaceCard(
                   padding: EdgeInsets.zero,
-                  child: state.visibleEntries.isEmpty
-                      ? EmptyState(
-                          icon: state.section == NavSection.disabled
-                              ? Icons.check_circle_outline_rounded
-                              : Icons.search_off_rounded,
-                          title: state.search.trim().isEmpty
-                              ? '这里还没有可管理的项目'
-                              : '没有匹配的菜单项',
-                          subtitle: state.search.trim().isEmpty
-                              ? '尝试刷新扫描，或切换到其他分类。'
-                              : '清空搜索条件或换一个关键词试试。',
-                        )
-                      : ListView.separated(
-                          key: ValueKey(state.section),
-                          padding: EdgeInsets.zero,
-                          itemCount: state.visibleEntries.length,
-                          separatorBuilder: (context, index) => const Divider(
-                            height: 1,
-                            indent: 71,
-                            endIndent: 16,
-                          ),
-                          itemBuilder: (context, index) {
-                            final entry = state.visibleEntries[index];
-                            return EntryTile(
-                              entry: entry,
-                              busy: state.busyIds.contains(entry.id),
-                              elevated: state.elevated,
-                              onToggle: () => _toggle(entry),
-                              onDetails: () => _showDetails(context, entry),
-                            );
-                          },
-                        ),
+                  child: SmoothSwitcher(
+                    child: KeyedSubtree(
+                      key: ValueKey(
+                        '${state.section}-${state.selectedFileType}',
+                      ),
+                      child: state.visibleEntries.isEmpty
+                          ? EmptyState(
+                              icon: state.section == NavSection.disabled
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.search_off_rounded,
+                              title: state.search.trim().isEmpty
+                                  ? '这里还没有可管理的项目'
+                                  : '没有匹配的菜单项',
+                              subtitle: state.search.trim().isEmpty
+                                  ? '尝试刷新扫描，或切换到其他分类。'
+                                  : '清空搜索条件或换一个关键词试试。',
+                            )
+                          : ListView.separated(
+                              key: ValueKey(state.section),
+                              padding: EdgeInsets.zero,
+                              itemCount: state.visibleEntries.length,
+                              separatorBuilder: (context, index) =>
+                                  const Divider(
+                                height: 1,
+                                indent: 68,
+                                endIndent: 14,
+                              ),
+                              itemBuilder: (context, index) {
+                                final entry = state.visibleEntries[index];
+                                return EntryTile(
+                                  entry: entry,
+                                  busy: state.busyIds.contains(entry.id),
+                                  elevated: state.elevated,
+                                  onToggle: () => _toggle(entry),
+                                  onDetails: () =>
+                                      _showDetails(context, entry),
+                                );
+                              },
+                            ),
+                    ),
+                  ),
                 ),
                 if (state.fileTypeLoading)
                   Positioned.fill(
@@ -174,13 +186,17 @@ class _EntriesPageState extends State<EntriesPage> {
           'Windows 会显示 UAC 确认提示。',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+          PressableScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('取消'),
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('以管理员身份重启'),
+          PressableScale(
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('以管理员身份重启'),
+            ),
           ),
         ],
       ),
@@ -424,50 +440,62 @@ class _DetailsDialog extends StatelessWidget {
               child: Row(
                 children: [
                   if (entry.isCustom)
-                    TextButton.icon(
-                      onPressed: () async {
-                        final ok = await showDialog<bool>(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('删除自定义菜单项'),
-                            content: Text('确定删除「${entry.title}」吗？'),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context, false),
-                                child: const Text('取消'),
-                              ),
-                              FilledButton(
-                                onPressed: () => Navigator.pop(context, true),
-                                child: const Text('删除'),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (ok == true && context.mounted) {
-                          final deleted = await state.deleteCustom(entry);
-                          if (deleted && context.mounted) {
-                            onDeleted();
+                    PressableScale(
+                      child: TextButton.icon(
+                        onPressed: () async {
+                          final ok = await showDialog<bool>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('删除自定义菜单项'),
+                              content: Text('确定删除「${entry.title}」吗？'),
+                              actions: [
+                                PressableScale(
+                                  child: TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, false),
+                                    child: const Text('取消'),
+                                  ),
+                                ),
+                                PressableScale(
+                                  child: FilledButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, true),
+                                    child: const Text('删除'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (ok == true && context.mounted) {
+                            final deleted = await state.deleteCustom(entry);
+                            if (deleted && context.mounted) {
+                              onDeleted();
+                            }
                           }
-                        }
-                      },
-                      icon: const Icon(Icons.delete_outline_rounded, size: 17),
-                      label: const Text('删除'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.red,
+                        },
+                        icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                        label: const Text('删除'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.red,
+                        ),
                       ),
                     ),
                   const Spacer(),
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('关闭'),
+                  PressableScale(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('关闭'),
+                    ),
                   ),
                   const SizedBox(width: 6),
-                  FilledButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      onToggle();
-                    },
-                    child: Text(entry.enabled ? '禁用此项目' : '启用此项目'),
+                  PressableScale(
+                    child: FilledButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        onToggle();
+                      },
+                      child: Text(entry.enabled ? '禁用此项目' : '启用此项目'),
+                    ),
                   ),
                 ],
               ),
@@ -713,23 +741,27 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                TextButton(
-                  onPressed: _saving ? null : () => Navigator.pop(context),
-                  child: const Text('取消'),
+                PressableScale(
+                  child: TextButton(
+                    onPressed: _saving ? null : () => Navigator.pop(context),
+                    child: const Text('取消'),
+                  ),
                 ),
                 const SizedBox(width: 6),
-                FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: _saving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
+                PressableScale(
+                  child: FilledButton(
+                    onPressed: _saving ? null : _save,
+                    child: _saving
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
                             strokeWidth: 2,
                             color: Colors.white,
                           ),
                         )
                       : const Text('创建'),
+                  ),
                 ),
               ],
             ),
