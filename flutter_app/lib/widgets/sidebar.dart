@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Text;
 
 import '../app_state.dart';
@@ -67,48 +69,10 @@ class AppSidebar extends StatelessWidget {
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(12, 4, 12, 12),
-              child: SizedBox(
-                height: 52,
-                child: AnimatedSwitcher(
-                  duration: Duration(milliseconds: 220),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  layoutBuilder: (currentChild, previousChildren) {
-                    return Stack(
-                      alignment: Alignment.centerLeft,
-                      children: [
-                        ...previousChildren,
-                        if (currentChild != null) currentChild,
-                      ],
-                    );
-                  },
-                  transitionBuilder: (child, animation) {
-                    final curved = CurvedAnimation(
-                      parent: animation,
-                      curve: Curves.easeOutCubic,
-                      reverseCurve: Curves.easeInCubic,
-                    );
-                    return FadeTransition(
-                      opacity: curved,
-                      child: ScaleTransition(
-                        scale: Tween<double>(begin: 0.96, end: 1)
-                            .animate(curved),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: collapsed
-                      ? Align(
-                          key: ValueKey<String>('permission-dot'),
-                          alignment: Alignment.centerLeft,
-                          child: _permissionDot(context),
-                        )
-                      : SizedBox(
-                          key: ValueKey<String>('permission-card'),
-                          width: double.infinity,
-                          child: _permissionCard(context),
-                        ),
-                ),
+              child: _PermissionFooter(
+                collapsed: collapsed,
+                dot: _permissionDot(context),
+                card: _permissionCard(context),
               ),
             ),
           ],
@@ -316,6 +280,9 @@ class AppSidebar extends StatelessWidget {
               children: [
                 Text(
                   elevated ? '管理员权限' : '标准权限',
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -325,6 +292,9 @@ class AppSidebar extends StatelessWidget {
                 SizedBox(height: 2),
                 Text(
                   elevated ? '系统级项目可修改' : '系统项目需提升权限',
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 9.5,
                     color: AppColors.textTertiary,
@@ -339,6 +309,101 @@ class AppSidebar extends StatelessWidget {
             color: AppColors.textTertiary,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PermissionFooter extends StatefulWidget {
+  _PermissionFooter({
+    required this.collapsed,
+    required this.dot,
+    required this.card,
+  });
+
+  final bool collapsed;
+  final Widget dot;
+  final Widget card;
+
+  @override
+  State<_PermissionFooter> createState() => _PermissionFooterState();
+}
+
+class _PermissionFooterState extends State<_PermissionFooter> {
+  late bool _showCard;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _showCard = !widget.collapsed;
+  }
+
+  @override
+  void didUpdateWidget(covariant _PermissionFooter oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.collapsed == oldWidget.collapsed) return;
+    if (widget.collapsed) {
+      _timer?.cancel();
+      if (_showCard) setState(() => _showCard = false);
+      return;
+    }
+    _timer?.cancel();
+    _timer = Timer(Duration(milliseconds: 300), () {
+      if (mounted && !widget.collapsed) {
+        setState(() => _showCard = true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 52,
+      child: AnimatedSwitcher(
+        duration: Duration(milliseconds: 180),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (currentChild, previousChildren) {
+          return Stack(
+            alignment: Alignment.centerLeft,
+            children: [
+              ...previousChildren,
+              if (currentChild != null) currentChild,
+            ],
+          );
+        },
+        transitionBuilder: (child, animation) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
+              child: child,
+            ),
+          );
+        },
+        child: _showCard
+            ? SizedBox(
+                key: ValueKey<String>('permission-card'),
+                width: double.infinity,
+                child: widget.card,
+              )
+            : Align(
+                key: ValueKey<String>('permission-dot'),
+                alignment: Alignment.centerLeft,
+                child: widget.dot,
+              ),
       ),
     );
   }

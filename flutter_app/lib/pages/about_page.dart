@@ -195,7 +195,7 @@ class AboutPage extends StatelessWidget {
                       subtitle: '正式版只包含稳定发布',
                       trailing: AppSelect<String>(
                         value: state.settings.updateChannel,
-                        width: 92,
+                        width: null,
                         menuWidth: 190,
                         plain: true,
                         options: [
