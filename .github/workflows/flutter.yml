@@ -3,6 +3,7 @@ name: Flutter Windows (x64 + ARM64)
 on:
   push:
     branches:
+      - main
       - flutter-1.0.1
   pull_request:
     branches:

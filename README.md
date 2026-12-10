@@ -1,35 +1,38 @@
 # RightClickMenuManager
 
-> **1.1.0 released:** the current desktop app is the Flutter rewrite in
-> [`flutter_app/`](flutter_app/). See [`flutter_app/README.md`](flutter_app/README.md)
-> for the release builds, feature list, and build instructions. The material below
-> documents the original C# / WPF implementation and backend behavior.
+A reversible Windows 11 context-menu manager with a Flutter UI.
 
-A portable Windows 11 context-menu manager written in C# / WPF (.NET Framework 4.8).
-It inventories the explorer context menu from registry and Appx sources, then lets you
-enable or disable each entry with a reversible switch.
+The app inventories the Explorer context menu from registry and Appx sources, then lets you
+enable or disable each entry with a reversible switch. Version **1.1.0** is available now.
 
-The UI is in Chinese; the source and documentation are in English so that the project can be
-reviewed and code-signed as open source.
+[Download for Windows x64](https://github.com/eric-thy/right-click-menu-manager/releases/download/v1.1.0/RightClickMenuManager-1.1.0-x64.zip) ·
+[Download for Windows ARM64](https://github.com/eric-thy/right-click-menu-manager/releases/download/v1.1.0/RightClickMenuManager-1.1.0-arm64.zip) ·
+[Release notes](https://github.com/eric-thy/right-click-menu-manager/releases/tag/v1.1.0)
 
-## Features
+![RightClickMenuManager 1.1.0](docs/screenshot-1.1.0.png)
 
-- **Windows 11 modern menu**: reads every installed Appx `windows.fileExplorerContextMenus`
-  registration and resolves the real menu title through `IExplorerCommand`. This covers items such
-  as "Ask Copilot", "Open with Code", "Open project in ChatGPT", and third-party packaged commands.
-- **Classic shell verbs**: scans `*`, `AllFilesystemObjects`, `Directory`,
-  `Directory\Background`, `Drive`, `DesktopBackground`, `Folder`, `LibraryFolder`, `Network`,
-  and `SystemFileAssociations` scopes.
-- **Shell extensions**: enumerates `shellex\ContextMenuHandlers` and shows the CLSID, vendor, and
-  DLL path.
-- **New menu**: enumerates `.ext\ShellNew` entries.
-- **Send To**: enumerates the per-user and all-user SendTo directories.
-- **Per-file-type inspection**: discovers 200+ registered extensions and shows commands that are
-  specific to the selected file type.
-- **Custom entries**: create user-scoped verbs for files, directories, directory backgrounds, and drives.
-- **Reversible operations**: every change is journaled; undo one change or restore every change made
-  by this tool.
-- **Accessibility**: all interactive controls have automation names.
+## Highlights
+
+- FlClash-inspired frameless window with a collapsible sidebar and sliding accent indicator
+- Unified custom dropdowns, press animations, and page transitions
+- Searchable file-type picker with a fixed-height, scrollable panel
+- Theme: follow system / light / dark, with color presets and an HSV palette picker
+- Font selection and text scaling from 85% to 130%
+- Language: follow system / Simplified Chinese / English
+- About page with version, license, update checks, auto-check option, and update channel
+- Dashboard, category views, search, filters, details, and custom context-menu items
+- Native Windows ARM64 build; the bundled scanner helper is an x64-compatible component
+
+## Install
+
+Download the archive for your architecture and extract it. The app is portable and does not
+require installation.
+
+- **Windows x64**: `RightClickMenuManager-1.1.0-x64.zip`
+- **Windows ARM64**: `RightClickMenuManager-1.1.0-arm64.zip`
+
+System-level context-menu items require administrator rights. Every change made by the app is
+journaled and can be undone.
 
 ## How disabling works
 
@@ -43,78 +46,51 @@ reviewed and code-signed as open source.
 
 No software is uninstalled and no original command is deleted.
 
-## Requirements
+## Building
 
-- Windows 11 x64
-- .NET Framework 4.8 (included with Windows 11)
-- No installer, no third-party runtime, no network access
-
-The application runs as a standard user. Entries under `HKEY_LOCAL_MACHINE`, the all-user SendTo
-directory, or system-level block lists require administrator rights; the app offers a UAC restart
-when such an entry is toggled.
-
-## Build
-
-Windows PowerShell 5.1 and the in-box C# compiler are sufficient. No NuGet packages or SDK are
-required.
+Requires Flutter `3.50.2` stable and the Visual Studio "Desktop development with C++" workload.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+cd flutter_app
+flutter pub get
+flutter build windows --release
 ```
 
-Output:
+Outputs:
 
+```text
+build\windows\x64\runner\Release\right_click_menu_manager.exe
+build\windows\arm64\runner\Release\right_click_menu_manager.exe
 ```
-dist\右键菜单管理器.exe
-```
 
-The GitHub Actions workflow runs the same build on `windows-latest` and uploads the executable as a
-workflow artifact. Signed releases are produced only after a SignPath signing request is approved.
+The ARM64 build must be produced on a native Windows ARM64 host. The
+`.github/workflows/flutter.yml` workflow builds both architectures on GitHub Actions.
 
-## Usage
+## Architecture
 
-1. Run `右键菜单管理器.exe`.
-2. Select a scope on the left, or search for a menu title.
-3. Toggle the switch on a row.
-4. If Explorer still shows the old menu, open **Settings & Backup** and restart Explorer.
-5. Use the toast **Undo** action or the backup page to reverse a change.
+- `flutter_app/` contains the Flutter UI and the app state/update logic.
+- `flutter_app/assets/backend/cmm_helper.exe` is a headless C# helper compiled from
+  `flutter_app/backend/` that performs registry/Appx scanning, COM title resolution, and
+  reversible changes. It is installed next to the app and called through JSON files.
+- The original C#/WPF implementation remains documented in the sections below and in the
+  repository history; `backend/` is the shared scanning and management logic.
 
-System entries show a lock icon. The app writes only the documented reversible values above.
+## Code signing
 
-## Uninstall
+Version 1.1.0 is an **unsigned** build. Windows SmartScreen may show an "unrecognized app"
+prompt. The SignPath Foundation free code-signing application is still being prepared.
 
-The application is portable and does not install services or drivers.
+Free code signing is provided by [SignPath.io](https://signpath.io), certificate by
+[SignPath Foundation](https://signpath.org). The full policy is in
+[`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md).
 
-1. Open **Settings & Backup** and choose **Restore all** to undo changes recorded by this tool.
-2. Delete the executable.
-3. Optionally delete `%LOCALAPPDATA%\RightClickMenuManager` (history, registry backups, SendTo backups).
+## Privacy and security
 
-## Privacy
-
-This program does not transfer any information to other networked systems unless specifically
-requested by the user. It reads local registry keys and Appx manifests, and writes only local backup
-and history files under `%LOCALAPPDATA%\RightClickMenuManager`. See [PRIVACY.md](PRIVACY.md).
-
-## Code signing policy
-
-**Free code signing provided by [SignPath.io](https://signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).**
-
-The full policy, team roles, privacy statement, and build provenance are in
-[CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). Until a signed release is published, builds are
-unsigned and Windows SmartScreen may ask the user to confirm.
-
-## Scope and limitations
-
-- The tool manages Explorer context-menu registrations; it does not change default-application
-  associations or the "Open with" list.
-- Third-party software using undocumented, driver-level, or non-registry injection may not be
-  discoverable.
-- Registry writes can be blocked by enterprise policy or security software.
-- The UI and some strings are currently Chinese; localization contributions are welcome.
+- No telemetry is collected.
+- Update checks contact the GitHub Releases API only when enabled.
+- Privacy policy: [`PRIVACY.md`](PRIVACY.md)
+- Security policy: [`SECURITY.md`](SECURITY.md)
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
-
-This project is not affiliated with Microsoft. Windows is a trademark of Microsoft Corporation.
+MIT. See [`LICENSE`](LICENSE).
