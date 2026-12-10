@@ -13,6 +13,7 @@ const Map<String, String> _english = {
   '桌面': 'Desktop',
   '按文件类型': 'By file type',
   'Win11 现代菜单': 'Windows 11 modern menu',
+  'Win11 现代': 'Windows 11 modern',
   '经典菜单': 'Classic menu',
   '经典菜单命令': 'Classic commands',
   'Shell 扩展': 'Shell extensions',
@@ -75,7 +76,7 @@ const Map<String, String> _english = {
   'Win11 现代菜单数': 'Windows 11 modern',
   '重新扫描': 'Rescan',
   '重新扫描右键菜单': 'Rescan context menu',
-  '搜索菜单、命令或 CLSID': 'Search menus, commands or CLSID',
+  '搜索菜单、命令或 CLSID': 'Search menus or CLSID',
   '清空': 'Clear',
   '详细信息': 'Details',
   '这里还没有可管理的项目': 'No manageable items here',
@@ -344,8 +345,16 @@ String translateForLocale(String source, String languageCode) {
   // A few labels are embedded in interpolated phrases.
   var result = source;
   const replacements = {
-    '右键菜单管理器': 'RightClickMenuManager',
+    'Shell 扩展': 'Shell extensions',
     'Win11 现代菜单': 'Windows 11 modern menu',
+    'Win11 现代': 'Windows 11 modern',
+    'Windows 终端': 'Windows Terminal',
+    '在终端中打开': 'Open in Terminal',
+    '在记事本中编辑': 'Edit in Notepad',
+    '通过 Code 打开': 'Open with Code',
+    '询问 Copilot': 'Ask Copilot',
+    '记事本': 'Notepad',
+    '右键菜单管理器': 'RightClickMenuManager',
   };
   for (final entry in replacements.entries) {
     result = result.replaceAll(entry.key, entry.value);

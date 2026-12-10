@@ -313,7 +313,12 @@ class SegmentFilter extends StatelessWidget {
                             : AppColors.textSecondary,
                       ),
                       child: Text(
-                        count == null ? item.value : '${item.value}  $count',
+                        count == null
+                            ? translateForLocale(
+                                item.value,
+                                Localizations.localeOf(context).languageCode,
+                              )
+                            : '${translateForLocale(item.value, Localizations.localeOf(context).languageCode)}  $count',
                       ),
                     ),
                   ),
