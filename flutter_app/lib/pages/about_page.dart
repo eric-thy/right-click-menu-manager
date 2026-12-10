@@ -6,6 +6,7 @@ import '../constants.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../update_service.dart';
+import '../widgets/app_select.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import 'settings_page.dart';
@@ -119,7 +120,7 @@ class AboutPage extends StatelessWidget {
                       'Windows 11 右键菜单管理工具，\n简单、可逆、无广告。',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 12.5,
                         height: 1.65,
                         color: AppColors.textSecondary,
                       ),
@@ -192,39 +193,16 @@ class AboutPage extends StatelessWidget {
                       iconBackground: AppColors.purpleSoft,
                       title: '更新渠道',
                       subtitle: '正式版只包含稳定发布',
-                      trailing: PopupMenuButton<String>(
-                        initialValue: state.settings.updateChannel,
-                        onSelected: state.setUpdateChannel,
-                        position: PopupMenuPosition.under,
-                        color: AppColors.card,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          side: BorderSide(color: AppColors.border),
-                        ),
-                        itemBuilder: (context) => [
-                          PopupMenuItem(value: 'stable', child: Text('正式版')),
-                          PopupMenuItem(value: 'preview', child: Text('预览版')),
+                      trailing: AppSelect<String>(
+                        value: state.settings.updateChannel,
+                        width: 92,
+                        menuWidth: 190,
+                        plain: true,
+                        options: [
+                          AppSelectOption(value: 'stable', label: '正式版'),
+                          AppSelectOption(value: 'preview', label: '预览版'),
                         ],
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              state.settings.updateChannel == 'preview'
-                                  ? '预览版'
-                                  : '正式版',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            SizedBox(width: 3),
-                            Icon(
-                              Icons.unfold_more_rounded,
-                              size: 14,
-                              color: AppColors.textTertiary,
-                            ),
-                          ],
-                        ),
+                        onChanged: (value) => state.setUpdateChannel(value),
                       ),
                     ),
                   ],
@@ -288,7 +266,7 @@ class AboutPage extends StatelessWidget {
               Center(
                 child: Text(
                   '本工具不是 Microsoft 官方产品。',
-                  style: TextStyle(fontSize: 9.5, color: AppColors.textTertiary),
+                  style: TextStyle(fontSize: 10.5, color: AppColors.textTertiary),
                 ),
               ),
             ],
@@ -370,11 +348,11 @@ class _AboutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(13, 11, 12, 11),
+      padding: EdgeInsets.fromLTRB(14, 11, 12, 11),
       child: Row(
         children: [
           Container(
-            width: 31,
+            width: 32,
             height: 31,
             decoration: BoxDecoration(
               color: iconBackground,
@@ -390,7 +368,7 @@ class _AboutRow extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.text,
                   ),
@@ -399,7 +377,7 @@ class _AboutRow extends StatelessWidget {
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontSize: 9.5,
+                    fontSize: 10.5,
                     color: AppColors.textTertiary,
                   ),
                 ),
@@ -443,11 +421,11 @@ class _LinkRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           hoverColor: AppColors.cardMuted,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(13, 10, 12, 10),
+            padding: EdgeInsets.fromLTRB(14, 11, 12, 11),
             child: Row(
               children: [
                 Container(
-                  width: 31,
+                  width: 32,
                   height: 31,
                   decoration: BoxDecoration(
                     color: background,
@@ -463,7 +441,7 @@ class _LinkRow extends StatelessWidget {
                       Text(
                         title,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                           color: AppColors.text,
                         ),
@@ -474,7 +452,7 @@ class _LinkRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 9.5,
+                          fontSize: 10.5,
                           color: AppColors.textTertiary,
                         ),
                       ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' hide Text;
 import '../app_state.dart';
 import '../theme.dart';
 import '../translation.dart';
+import 'app_select.dart';
 import 'common.dart';
 import 'localized_text.dart';
 import 'motion.dart';
@@ -91,17 +92,19 @@ class AppearanceSettings extends StatelessWidget {
                 icon: Icons.text_fields_rounded,
                 title: '字体',
                 subtitle: '选择系统中已安装的字体',
-                trailing: _Dropdown<String>(
+                trailing: AppSelect<String>(
                   value: settings.fontFamily,
-                  items: _fonts.entries
-                      .map((entry) => DropdownMenuItem<String>(
-                            value: entry.key,
-                            child: Text(entry.value),
-                          ))
+                  width: 132,
+                  menuWidth: 210,
+                  options: _fonts.entries
+                      .map(
+                        (entry) => AppSelectOption(
+                          value: entry.key,
+                          label: entry.value,
+                        ),
+                      )
                       .toList(),
-                  onChanged: (value) {
-                    if (value != null) state.setFontFamily(value);
-                  },
+                  onChanged: (value) => state.setFontFamily(value),
                 ),
               ),
               Divider(height: 1, indent: 56, endIndent: 12),
@@ -127,16 +130,16 @@ class AppearanceSettings extends StatelessWidget {
                 icon: Icons.translate_rounded,
                 title: '语言 / Language',
                 subtitle: '切换界面语言，重启后仍会保留',
-                trailing: _Dropdown<String>(
+                trailing: AppSelect<String>(
                   value: settings.language,
-                  items: const [
-                    DropdownMenuItem(value: 'system', child: Text('跟随系统')),
-                    DropdownMenuItem(value: 'zh', child: Text('简体中文')),
-                    DropdownMenuItem(value: 'en', child: Text('English')),
+                  width: 112,
+                  menuWidth: 190,
+                  options: [
+                    AppSelectOption(value: 'system', label: '跟随系统'),
+                    AppSelectOption(value: 'zh', label: '简体中文'),
+                    AppSelectOption(value: 'en', label: 'English'),
                   ],
-                  onChanged: (value) {
-                    if (value != null) state.setLanguage(value);
-                  },
+                  onChanged: (value) => state.setLanguage(value),
                 ),
               ),
             ],
@@ -153,7 +156,7 @@ class AppearanceSettings extends StatelessWidget {
     required Widget trailing,
   }) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(14, 11, 12, 10),
+      padding: EdgeInsets.fromLTRB(14, 11, 12, 11),
       child: Row(
         children: [
           Container(
@@ -225,78 +228,53 @@ class _ThemeModeSelector extends StatelessWidget {
       padding: EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: AppColors.cardMuted,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(11),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: modes.entries.map((entry) {
           final selected = state.settings.themeMode == entry.key;
-          return GestureDetector(
-            onTap: () => state.setThemeMode(entry.key),
-            child: AnimatedContainer(
-              duration: Motion.normal,
-              curve: Motion.smooth,
-              padding: EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-              decoration: BoxDecoration(
-                color: selected ? AppColors.card : Colors.transparent,
-                borderRadius: BorderRadius.circular(7),
-                boxShadow: selected
-                    ? [
-                        BoxShadow(
-                          color: Color(0x0D000000),
-                          blurRadius: 4,
-                          offset: Offset(0, 1),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Text(
-                entry.value,
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? AppColors.text : AppColors.textSecondary,
+          return Padding(
+            padding: EdgeInsets.only(right: 2),
+            child: PressableScale(
+              pressedScale: 0.96,
+              child: GestureDetector(
+                onTap: () => state.setThemeMode(entry.key),
+                child: AnimatedContainer(
+                  duration: Motion.normal,
+                  curve: Motion.smooth,
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: selected ? AppColors.card : Colors.transparent,
+                    borderRadius: BorderRadius.circular(9),
+                    boxShadow: selected
+                        ? [
+                            BoxShadow(
+                              color: Color(0x0D000000),
+                              blurRadius: 4,
+                              offset: Offset(0, 1),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: AnimatedDefaultTextStyle(
+                    duration: Motion.normal,
+                    curve: Motion.smooth,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight:
+                          selected ? FontWeight.w600 : FontWeight.w400,
+                      color:
+                          selected ? AppColors.text : AppColors.textSecondary,
+                    ),
+                    child: Text(entry.value),
+                  ),
                 ),
               ),
             ),
           );
         }).toList(),
-      ),
-    );
-  }
-}
-
-class _Dropdown<T> extends StatelessWidget {
-  _Dropdown({
-    required this.value,
-    required this.items,
-    required this.onChanged,
-  });
-
-  final T value;
-  final List<DropdownMenuItem<T>> items;
-  final ValueChanged<T?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 34,
-      constraints: BoxConstraints(maxWidth: 134),
-      padding: EdgeInsets.symmetric(horizontal: 9),
-      decoration: BoxDecoration(
-        color: AppColors.cardMuted,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<T>(
-          value: value,
-          isExpanded: true,
-          icon: Icon(Icons.expand_more_rounded, size: 15),
-          style: TextStyle(fontSize: 10.5, color: AppColors.text),
-          items: items,
-          onChanged: onChanged,
-        ),
       ),
     );
   }

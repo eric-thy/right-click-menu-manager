@@ -413,7 +413,7 @@ class _SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(14, 12, 12, 12),
+      padding: EdgeInsets.fromLTRB(14, 11, 12, 11),
       child: Row(
         children: [
           Container(

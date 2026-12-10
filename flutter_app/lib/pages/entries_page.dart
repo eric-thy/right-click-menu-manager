@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart' hide Text;
-import '../translation.dart';
-import '../widgets/localized_text.dart';
 import 'package:flutter/services.dart';
 
 import '../app_state.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../translation.dart';
+import '../widgets/app_select.dart';
 import '../widgets/common.dart';
+import '../widgets/localized_text.dart';
 import '../widgets/motion.dart';
 
 class EntriesPage extends StatefulWidget {
@@ -238,46 +239,24 @@ class _FileTypePicker extends StatelessWidget {
     final options = state.fileTypes;
     final selected = options.any((item) => item.key == state.selectedFileType)
         ? state.selectedFileType
-        : (options.isEmpty ? null : options.first.key);
-    return Container(
-      height: 40,
-      constraints: BoxConstraints(maxWidth: 226),
-      padding: EdgeInsets.symmetric(horizontal: 11),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: selected,
-          isExpanded: true,
-          icon: Icon(Icons.expand_more_rounded, size: 16),
-          style: TextStyle(
-            fontSize: 11.5,
-            color: AppColors.text,
-            fontFamily: 'Microsoft YaHei UI',
-          ),
-          hint: Text('选择文件类型', style: TextStyle(fontSize: 11.5)),
-          items: options
-              .map(
-                (option) => DropdownMenuItem<String>(
-                  value: option.key,
-                  child: Text(
-                    option.display,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11.5),
-                  ),
-                ),
-              )
-              .toList(),
-          onChanged: state.fileTypeLoading
-              ? null
-              : (value) {
-                  if (value != null) state.loadFileType(value);
-                },
-        ),
+        : (options.isEmpty ? '' : options.first.key);
+    return SizedBox(
+      width: 218,
+      child: AppSelect<String>(
+        value: selected,
+        width: 218,
+        menuWidth: 270,
+        hint: '选择文件类型',
+        enabled: !state.fileTypeLoading,
+        options: options
+            .map(
+              (option) => AppSelectOption(
+                value: option.key,
+                label: option.display,
+              ),
+            )
+            .toList(),
+        onChanged: (value) => state.loadFileType(value),
       ),
     );
   }
@@ -684,23 +663,23 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
                     children: [
                       _fieldLabel('作用位置'),
                       SizedBox(height: 6),
-                      DropdownButtonFormField<String>(
-                        initialValue: _scope,
-                        isExpanded: true,
-                        decoration: InputDecoration(),
-                        items: [
-                          DropdownMenuItem(value: '*', child: Text('所有文件')),
-                          DropdownMenuItem(
-                              value: 'Directory', child: Text('文件夹')),
-                          DropdownMenuItem(
-                            value: 'Directory\\Background',
-                            child: Text('文件夹空白处'),
-                          ),
-                          DropdownMenuItem(value: 'Drive', child: Text('驱动器')),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) setState(() => _scope = value);
-                        },
+                      SizedBox(
+                        width: double.infinity,
+                        child: AppSelect<String>(
+                          value: _scope,
+                          menuWidth: 210,
+                          options: [
+                            AppSelectOption(value: '*', label: '所有文件'),
+                            AppSelectOption(value: 'Directory', label: '文件夹'),
+                            AppSelectOption(
+                              value: 'Directory\\Background',
+                              label: '文件夹空白处',
+                            ),
+                            AppSelectOption(value: 'Drive', label: '驱动器'),
+                          ],
+                          onChanged: (value) =>
+                              setState(() => _scope = value),
+                        ),
                       ),
                     ],
                   ),
