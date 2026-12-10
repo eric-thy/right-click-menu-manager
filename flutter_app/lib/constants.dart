@@ -1,5 +1,5 @@
 String appName = '右键菜单管理器';
-String appVersion = '1.0.1';
+String appVersion = '1.1.0';
 int appBuild = 101;
 String appLicense = 'MIT';
 

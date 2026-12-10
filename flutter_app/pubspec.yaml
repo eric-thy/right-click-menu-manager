@@ -2,7 +2,7 @@ name: right_click_menu_manager
 description: "A reversible Windows 11 context-menu manager with a FlClash-inspired interface."
 publish_to: 'none'
 
-version: 1.0.1+101
+version: 1.1.0+110
 
 environment:
   sdk: ^3.14.2

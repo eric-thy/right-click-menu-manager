@@ -1,5 +1,10 @@
 # RightClickMenuManager
 
+> **1.1.0 released:** the current desktop app is the Flutter rewrite in
+> [`flutter_app/`](flutter_app/). See [`flutter_app/README.md`](flutter_app/README.md)
+> for the release builds, feature list, and build instructions. The material below
+> documents the original C# / WPF implementation and backend behavior.
+
 A portable Windows 11 context-menu manager written in C# / WPF (.NET Framework 4.8).
 It inventories the explorer context menu from registry and Appx sources, then lets you
 enable or disable each entry with a reversible switch.

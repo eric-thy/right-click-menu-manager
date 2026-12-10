@@ -51,10 +51,10 @@ jobs:
           $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
           if ($machine -ne 0x8664) { throw ('Unexpected x64 PE machine: 0x{0:X4}' -f $machine) }
 
-      - name: Upload x64 review build
+      - name: Upload x64 release build
         uses: actions/upload-artifact@v4
         with:
-          name: RightClickMenuManager-1.0.1-x64
+          name: RightClickMenuManager-1.1.0-x64
           path: flutter_app/build/windows/x64/runner/Release
           if-no-files-found: error
           retention-days: 14
@@ -107,10 +107,10 @@ jobs:
           $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
           if ($machine -ne 0xAA64) { throw ('Unexpected ARM64 PE machine: 0x{0:X4}' -f $machine) }
 
-      - name: Upload ARM64 review build
+      - name: Upload ARM64 release build
         uses: actions/upload-artifact@v4
         with:
-          name: RightClickMenuManager-1.0.1-arm64
+          name: RightClickMenuManager-1.1.0-arm64
           path: flutter_app/build/windows/arm64/runner/Release
           if-no-files-found: error
           retention-days: 14

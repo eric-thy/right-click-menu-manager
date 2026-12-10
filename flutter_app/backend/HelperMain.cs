@@ -9,7 +9,7 @@ using Cmm;
 
 public static class HelperMain
 {
-    private const string HelperVersion = "1.0.1";
+    private const string HelperVersion = "1.1.0";
 
     [STAThread]
     public static int Main(string[] args)
