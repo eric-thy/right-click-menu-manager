@@ -72,8 +72,8 @@ The ARM64 build must be produced on a native Windows ARM64 host. The
 - `flutter_app/assets/backend/cmm_helper.exe` is a headless C# helper compiled from
   `flutter_app/backend/` that performs registry/Appx scanning, COM title resolution, and
   reversible changes. It is installed next to the app and called through JSON files.
-- The original C#/WPF implementation remains documented in the sections below and in the
-  repository history; `backend/` is the shared scanning and management logic.
+- The original C#/WPF implementation is retained in the repository history and in the
+  repository history; `flutter_app/backend/` contains the shared scanning and management logic.
 
 ## Code signing
 
