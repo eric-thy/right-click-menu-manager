@@ -26,9 +26,9 @@ class AppSidebar extends StatelessWidget {
   static const double _expandedWidth = 236;
   static const double _collapsedWidth = 64;
   static const double _expandedItem = 35;
-  static const double _collapsedItem = 42;
+  static const double _collapsedItem = 35;
   static const double _groupExpanded = 26;
-  static const double _groupCollapsed = 8;
+  static const double _groupCollapsed = 26;
 
   double get _itemHeight => collapsed ? _collapsedItem : _expandedItem;
   double get _groupHeight => collapsed ? _groupCollapsed : _groupExpanded;
@@ -36,8 +36,8 @@ class AppSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: Duration(milliseconds: 240),
-      curve: Curves.easeOutCubic,
+      duration: Duration(milliseconds: 280),
+      curve: Curves.easeInOutCubic,
       width: collapsed ? _collapsedWidth : _expandedWidth,
       decoration: BoxDecoration(
         color: AppColors.sidebar,
@@ -51,15 +51,13 @@ class AppSidebar extends StatelessWidget {
             SizedBox(height: 8),
             SizedBox(
               height: 38,
-              child: collapsed
-                  ? Center(child: _toggleButton(context))
-                  : Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: _toggleButton(context),
-                      ),
-                    ),
+              child: Padding(
+                padding: EdgeInsets.only(left: 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: _toggleButton(context),
+                ),
+              ),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -107,14 +105,32 @@ class AppSidebar extends StatelessWidget {
             child: SizedBox(
               width: 34,
               height: 30,
-              child: AnimatedRotation(
-                turns: collapsed ? 0.5 : 0,
-                duration: Duration(milliseconds: 240),
-                curve: Curves.easeOutCubic,
-                child: Icon(
-                  Icons.keyboard_double_arrow_left_rounded,
-                  size: 17,
-                  color: AppColors.textSecondary,
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: Duration(milliseconds: 180),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final curved = CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    );
+                    return FadeTransition(
+                      opacity: curved,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.86, end: 1).animate(curved),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: Icon(
+                    collapsed
+                        ? Icons.keyboard_double_arrow_right_rounded
+                        : Icons.keyboard_double_arrow_left_rounded,
+                    key: ValueKey<bool>(collapsed),
+                    size: 17,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             ),
