@@ -1,0 +1,12 @@
+analyzer:
+  exclude:
+    - build/**
+    - windows/**
+    - backend/**
+  errors:
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    - prefer_single_quotes
+    - avoid_print

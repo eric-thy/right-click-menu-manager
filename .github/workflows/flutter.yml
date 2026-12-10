@@ -1,0 +1,95 @@
+name: Flutter Windows (x64 + ARM64)
+
+on:
+  push:
+    branches:
+      - flutter-1.0.1
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-x64:
+    name: Windows x64
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Resolve packages
+        run: flutter pub get
+
+      - name: Build release
+        run: flutter build windows --release
+
+      - name: Upload x64 review build
+        uses: actions/upload-artifact@v4
+        with:
+          name: RightClickMenuManager-1.0.1-x64
+          path: flutter_app/build/windows/x64/runner/Release
+          if-no-files-found: error
+          retention-days: 14
+
+  build-arm64:
+    name: Windows ARM64
+    runs-on: windows-11-arm
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up native ARM64 Flutter
+        shell: pwsh
+        run: |
+          $version = '3.50.2'
+          $flutterDir = Join-Path $env:RUNNER_TEMP "flutter-$version-arm64"
+          git clone --depth 1 --branch $version https://github.com/flutter/flutter.git $flutterDir
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to clone Flutter SDK' }
+          git config --global --add safe.directory $flutterDir
+          $flutter = Join-Path $flutterDir 'bin\flutter.bat'
+          & $flutter config --enable-windows-desktop --no-analytics
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to initialize Flutter' }
+          & $flutter precache --windows
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to precache Windows engine' }
+          Add-Content $env:GITHUB_PATH (Join-Path $flutterDir 'bin')
+          Add-Content $env:GITHUB_ENV "FLUTTER_ROOT=$flutterDir"
+
+      - name: Show toolchain
+        shell: pwsh
+        run: |
+          flutter --version
+          flutter doctor -v
+
+      - name: Resolve packages
+        run: flutter pub get
+
+      - name: Build ARM64 release
+        run: flutter build windows --release
+
+      - name: Upload ARM64 review build
+        uses: actions/upload-artifact@v4
+        with:
+          name: RightClickMenuManager-1.0.1-arm64
+          path: flutter_app/build/windows/arm64/runner/Release
+          if-no-files-found: error
+          retention-days: 14
