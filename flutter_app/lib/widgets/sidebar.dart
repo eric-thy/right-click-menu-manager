@@ -66,15 +66,50 @@ class AppSidebar extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                collapsed ? 7 : 12,
-                4,
-                12,
-                12,
+              padding: EdgeInsets.fromLTRB(12, 4, 12, 12),
+              child: SizedBox(
+                height: 52,
+                child: AnimatedSwitcher(
+                  duration: Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  layoutBuilder: (currentChild, previousChildren) {
+                    return Stack(
+                      alignment: Alignment.centerLeft,
+                      children: [
+                        ...previousChildren,
+                        if (currentChild != null) currentChild,
+                      ],
+                    );
+                  },
+                  transitionBuilder: (child, animation) {
+                    final curved = CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                      reverseCurve: Curves.easeInCubic,
+                    );
+                    return FadeTransition(
+                      opacity: curved,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.96, end: 1)
+                            .animate(curved),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: collapsed
+                      ? Align(
+                          key: ValueKey<String>('permission-dot'),
+                          alignment: Alignment.centerLeft,
+                          child: _permissionDot(context),
+                        )
+                      : SizedBox(
+                          key: ValueKey<String>('permission-card'),
+                          width: double.infinity,
+                          child: _permissionCard(context),
+                        ),
+                ),
               ),
-              child: collapsed
-                  ? _permissionDot(context)
-                  : _permissionCard(context),
             ),
           ],
         ),
