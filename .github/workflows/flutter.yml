@@ -69,16 +69,15 @@ jobs:
           $flutter = Join-Path $flutterDir 'bin\flutter.bat'
           & $flutter config --enable-windows-desktop --no-analytics
           if ($LASTEXITCODE -ne 0) { throw 'Failed to initialize Flutter' }
+          $dart = Join-Path $flutterDir 'bin\cache\dart-sdk\bin\dart.exe'
+          $dartVersion = & $dart --version 2>&1 | Out-String
+          if ($LASTEXITCODE -ne 0 -or $dartVersion -notmatch 'windows_arm64') {
+            throw "The SDK did not provide native ARM64 Dart: $dartVersion"
+          }
           & $flutter precache --windows
           if ($LASTEXITCODE -ne 0) { throw 'Failed to precache Windows engine' }
           Add-Content $env:GITHUB_PATH (Join-Path $flutterDir 'bin')
           Add-Content $env:GITHUB_ENV "FLUTTER_ROOT=$flutterDir"
-
-      - name: Show toolchain
-        shell: pwsh
-        run: |
-          flutter --version
-          flutter doctor -v
 
       - name: Resolve packages
         run: flutter pub get
