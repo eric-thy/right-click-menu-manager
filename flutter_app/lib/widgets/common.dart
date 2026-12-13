@@ -11,7 +11,7 @@ class SurfaceCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.radius = 16,
+    this.radius = 21,
     this.color,
     this.onTap,
     this.clipBehavior = Clip.antiAlias,
@@ -27,26 +27,16 @@ class SurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = Padding(padding: padding, child: child);
-    final card = Material(
-      color: color ?? AppColors.card,
-      borderRadius: BorderRadius.circular(radius),
-      clipBehavior: clipBehavior,
-      child: InkWell(
-        onTap: onTap,
+    final card = DecoratedBox(
+      decoration: AppTheme.surface(radius: radius, color: color, border: false),
+      child: Material(
+        color: color ?? AppColors.card,
         borderRadius: BorderRadius.circular(radius),
-        hoverColor: AppColors.cardMuted,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x05000000),
-                blurRadius: 16,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
+        clipBehavior: clipBehavior,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(radius),
+          hoverColor: AppColors.cardMuted,
           child: content,
         ),
       ),
@@ -210,6 +200,7 @@ class SearchBox extends StatelessWidget {
         onChanged: onChanged,
         style: TextStyle(fontSize: 12.5),
         decoration: InputDecoration(
+          fillColor: AppColors.card,
           hintText: translateForLocale(
             hintText,
             Localizations.localeOf(context).languageCode,
@@ -262,8 +253,8 @@ class SegmentFilter extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.cardMuted,
-        borderRadius: BorderRadius.circular(11),
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -280,7 +271,7 @@ class SegmentFilter extends StatelessWidget {
                 child: InkWell(
                   onTap: () => onChanged(item.key),
                   borderRadius: BorderRadius.circular(9),
-                  hoverColor: Color(0x0F000000),
+                  hoverColor: AppColors.cardMuted,
                   child: AnimatedContainer(
                     duration: Motion.normal,
                     curve: Motion.smooth,
@@ -289,8 +280,8 @@ class SegmentFilter extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: selected ? AppColors.card : Colors.transparent,
-                      borderRadius: BorderRadius.circular(9),
+                      color: selected ? AppColors.accent : Colors.transparent,
+                      borderRadius: BorderRadius.circular(18),
                       boxShadow: selected
                           ? [
                               BoxShadow(
@@ -304,12 +295,12 @@ class SegmentFilter extends StatelessWidget {
                     child: AnimatedDefaultTextStyle(
                       duration: Motion.normal,
                       curve: Motion.smooth,
-                      style: TextStyle(
-                        fontSize: 11.5,
+                      style: Theme.of(context).textTheme.labelMedium!.copyWith(
+                        fontSize: 12,
                         fontWeight:
                             selected ? FontWeight.w600 : FontWeight.w400,
                         color: selected
-                            ? AppColors.text
+                            ? Theme.of(context).colorScheme.onPrimary
                             : AppColors.textSecondary,
                       ),
                       child: Text(
@@ -450,7 +441,7 @@ class EntryTile extends StatelessWidget {
       child: InkWell(
         onTap: onDetails,
         hoverColor: AppColors.cardMuted,
-        splashColor: Color(0x0D3F6BF3),
+        splashColor: AppColors.accent.withValues(alpha: 0.05),
         highlightColor: Colors.transparent,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -634,72 +625,6 @@ class EmptyState extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class MiniStatCard extends StatelessWidget {
-  MiniStatCard({
-    super.key,
-    required this.icon,
-    required this.color,
-    required this.background,
-    required this.label,
-    required this.value,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final Color color;
-  final Color background;
-  final String label;
-  final String value;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return SurfaceCard(
-      padding: EdgeInsets.all(16),
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: background,
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(icon, size: 19, color: color),
-          ),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 22,
-                    height: 1.05,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.4,
-                    color: AppColors.text,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -439,10 +439,10 @@ class AppState extends ChangeNotifier {
     if (checkingUpdate) return;
     checkingUpdate = true;
     notifyListeners();
+    final channel = settings.updateChannel;
     try {
-      final info = await UpdateService.instance.fetchLatest(
-        channel: settings.updateChannel,
-      );
+      final info = await UpdateService.instance.fetchLatest(channel: channel);
+      if (channel != settings.updateChannel) return;
       if (info == null) {
         availableUpdate = null;
         if (!silent) _toast('没有找到可用的发布版本');
@@ -458,7 +458,9 @@ class AppState extends ChangeNotifier {
         );
       }
     } catch (error) {
-      if (!silent) _toast('检查更新失败：$error', error: true);
+      if (!silent && channel == settings.updateChannel) {
+        _toast('检查更新失败：$error', error: true);
+      }
     } finally {
       checkingUpdate = false;
       notifyListeners();
@@ -494,10 +496,9 @@ class AppState extends ChangeNotifier {
       _applySettings(settings.copyWith(sidebarCollapsed: value));
 
   Future<void> setUpdateChannel(String value) async {
-    settings = settings.copyWith(updateChannel: value);
-    await settings.save();
+    if (value == settings.updateChannel) return;
     availableUpdate = null;
-    notifyListeners();
+    await _applySettings(settings.copyWith(updateChannel: value));
   }
 
   Future<void> openExternal(String url) async {

@@ -1,76 +1,50 @@
-name: Flutter Windows (x64 + ARM64)
+name: Windows Setup
 
 on:
   push:
-    branches:
-      - main
-      - flutter-1.0.1
+    tags: ['v*']
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: flutter-${{ github.ref }}
+  group: windows-setup-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-x64:
-    name: Windows x64
-    runs-on: windows-latest
+  build:
+    name: Setup (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            os: windows-2025
+          - arch: arm64
+            os: windows-11-arm
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         working-directory: flutter_app
+        shell: pwsh
     steps:
-      - name: Check out
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Flutter
+        if: matrix.arch == 'x64'
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.2'
           channel: stable
           cache: true
 
-      - name: Resolve packages
-        run: flutter pub get
-
-      - name: Build release
-        run: flutter build windows --release
-
-      - name: Verify x64 bundle
-        shell: pwsh
-        run: |
-          $dir = 'build/windows/x64/runner/Release'
-          $exe = Join-Path $dir 'right_click_menu_manager.exe'
-          if (-not (Test-Path $exe)) { throw 'Missing x64 executable' }
-          if (-not (Test-Path (Join-Path $dir 'cmm_helper.exe'))) { throw 'Missing bundled helper' }
-          $bytes = [IO.File]::ReadAllBytes($exe)
-          $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
-          if ($machine -ne 0x8664) { throw ('Unexpected x64 PE machine: 0x{0:X4}' -f $machine) }
-
-      - name: Upload x64 release build
-        uses: actions/upload-artifact@v4
-        with:
-          name: RightClickMenuManager-1.1.0-x64
-          path: flutter_app/build/windows/x64/runner/Release
-          if-no-files-found: error
-          retention-days: 14
-
-  build-arm64:
-    name: Windows ARM64
-    runs-on: windows-11-arm
-    defaults:
-      run:
-        working-directory: flutter_app
-    steps:
-      - name: Check out
-        uses: actions/checkout@v4
-
       - name: Set up native ARM64 Flutter
+        if: matrix.arch == 'arm64'
         shell: pwsh
         run: |
           $version = '3.50.2'
@@ -90,28 +64,55 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Failed to precache Windows engine' }
           Add-Content $env:GITHUB_PATH (Join-Path $flutterDir 'bin')
           Add-Content $env:GITHUB_ENV "FLUTTER_ROOT=$flutterDir"
-
       - name: Resolve packages
         run: flutter pub get
-
-      - name: Build ARM64 release
-        run: flutter build windows --release
-
-      - name: Verify ARM64 bundle
-        shell: pwsh
-        run: |
-          $dir = 'build/windows/arm64/runner/Release'
-          $exe = Join-Path $dir 'right_click_menu_manager.exe'
-          if (-not (Test-Path $exe)) { throw 'Missing ARM64 executable' }
-          if (-not (Test-Path (Join-Path $dir 'cmm_helper.exe'))) { throw 'Missing bundled helper' }
-          $bytes = [IO.File]::ReadAllBytes($exe)
-          $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
-          if ($machine -ne 0xAA64) { throw ('Unexpected ARM64 PE machine: 0x{0:X4}' -f $machine) }
-
-      - name: Upload ARM64 release build
-        uses: actions/upload-artifact@v4
+      - name: Analyze
+        run: flutter analyze --no-pub
+      - name: Test UI
+        run: flutter test --no-pub
+      - name: Compile scanner
+        run: powershell -NoProfile -File ./backend/build_helper.ps1
+      - name: Build Windows release
+        run: flutter build windows --release --no-pub
+      - name: Build and verify installer
+        run: ../installer/build.ps1 -Arch ${{ matrix.arch }}
+      - name: Test custom path, upgrade and uninstall
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ../installer/test-install.ps1 -Arch ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
         with:
-          name: RightClickMenuManager-1.1.0-arm64
-          path: flutter_app/build/windows/arm64/runner/Release
+          name: setup-${{ matrix.arch }}
+          path: dist/*-${{ matrix.arch }}-Setup.exe
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
+
+  publish:
+    name: Publish installers
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: setup-*
+          merge-multiple: true
+          path: dist
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          files=(dist/RightClickMenuManager-"$version"-{x64,arm64}-Setup.exe)
+          test -s "${files[0]}" && test -s "${files[1]}" || exit 1
+          cp installer/RELEASE_NOTES.md notes.md
+          printf '\n## SHA-256\n\n```text\n' >> notes.md
+          (cd dist && sha256sum *-Setup.exe) >> notes.md
+          printf '```\n' >> notes.md
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --verify-tag --latest \
+            --title "RightClickMenuManager $version" --notes-file notes.md

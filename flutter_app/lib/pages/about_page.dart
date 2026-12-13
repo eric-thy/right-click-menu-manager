@@ -192,17 +192,13 @@ class AboutPage extends StatelessWidget {
                       iconColor: AppColors.purple,
                       iconBackground: AppColors.purpleSoft,
                       title: '更新渠道',
-                      subtitle: '正式版只包含稳定发布',
-                      trailing: AppSelect<String>(
+                      subtitle: state.settings.updateChannel == 'preview'
+                          ? '检查预览版本，提前体验新功能'
+                          : '仅检查正式发布的稳定版本',
+                      trailing: AppSegmentedSelect<String>(
                         value: state.settings.updateChannel,
-                        width: null,
-                        menuWidth: 190,
-                        plain: true,
-                        options: [
-                          AppSelectOption(value: 'stable', label: '正式版'),
-                          AppSelectOption(value: 'preview', label: '预览版'),
-                        ],
-                        onChanged: (value) => state.setUpdateChannel(value),
+                        options: const {'stable': '正式版', 'preview': '预览版'},
+                        onChanged: state.setUpdateChannel,
                       ),
                     ),
                   ],
@@ -237,7 +233,7 @@ class AboutPage extends StatelessWidget {
                       color: AppColors.green,
                       background: AppColors.greenSoft,
                       title: '代码签名策略',
-                      subtitle: 'SignPath Foundation 开源签名',
+                      subtitle: '本版本尚未进行数字签名',
                       onTap: () => state.openExternal(codeSigningUrl),
                     ),
                     Divider(height: 1, indent: 54, endIndent: 12),

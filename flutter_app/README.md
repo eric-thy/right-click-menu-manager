@@ -1,7 +1,7 @@
 # RightClickMenuManager - Flutter application
 
 Windows 11 context-menu manager UI, built with Flutter and a FlClash-inspired Material 3
-card layout. Version **1.1.0** (build **110**).
+card layout. Version **1.1.4** (build **114**).
 
 This directory contains the application source, Flutter assets, and the headless C# helper
 sources. The public release is described in the repository
@@ -16,7 +16,7 @@ sources. The public release is described in the repository
 - Searchable file-type picker with a fixed-height scrollable panel
 - Appearance: system/light/dark theme, accent presets, HSV palette picker, font, text scaling
 - Language: follow system, Simplified Chinese, or English
-- Collapsible sidebar with anchored icons and a sliding selected indicator
+- Collapsible sidebar with centered icons and an animated panel toggle
 - About page: version, MIT, GitHub Releases update checks, update channel
 
 ## Build
@@ -41,15 +41,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\backend\build_helper.ps1
 
 CMake copies it next to the main executable.
 
-## Release artifacts
+## Windows Setup
 
-The GitHub release publishes:
-
-- `RightClickMenuManager-1.1.0-x64.zip`
-- `RightClickMenuManager-1.1.0-arm64.zip`
-
-The app is portable. Extract the archive and run the application. The 1.1.0 build is unsigned;
-SmartScreen may show an "unrecognized app" prompt.
+See the [repository build instructions](../README.md#building). Distribution uses separate Windows x64 and ARM64 installers. Both the installer and installed application request administrator privileges.
 
 ## License
 

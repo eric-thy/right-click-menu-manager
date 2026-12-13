@@ -30,6 +30,13 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_BUILD=${FLUTT
 # Disable Windows macros that collide with C++ standard library functions.
 target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 
+# Request elevation through Windows UAC for installed release builds.
+# Keep debug runners usable from an ordinary flutter run session.
+if(MSVC)
+  target_link_options(${BINARY_NAME} PRIVATE
+    "$<$<CONFIG:Release>:/MANIFESTUAC:level='requireAdministrator' uiAccess='false'>")
+endif()
+
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)

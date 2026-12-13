@@ -14,6 +14,7 @@ class AppearanceSettings extends StatelessWidget {
   final AppState state;
 
   static const List<int> _presets = [
+    0xFF0078F5,
     0xFF3F6BF3,
     0xFF7C5CFC,
     0xFF1F9D68,
@@ -46,7 +47,15 @@ class AppearanceSettings extends StatelessWidget {
                 icon: Icons.brightness_6_outlined,
                 title: '主题模式',
                 subtitle: '跟随系统，或固定浅色 / 深色',
-                trailing: _ThemeModeSelector(state: state),
+                trailing: AppSegmentedSelect<String>(
+                  value: settings.themeMode,
+                  options: const {
+                    'system': '跟随系统',
+                    'light': '浅色',
+                    'dark': '深色',
+                  },
+                  onChanged: state.setThemeMode,
+                ),
               ),
               Divider(height: 1, indent: 56, endIndent: 12),
               _line(
@@ -79,11 +88,13 @@ class AppearanceSettings extends StatelessWidget {
                 icon: Icons.vertical_split_rounded,
                 title: '侧栏',
                 subtitle: '收起后只显示图标',
-                trailing: Transform.scale(
-                  scale: 0.82,
-                  child: Switch(
-                    value: settings.sidebarCollapsed,
-                    onChanged: state.setSidebarCollapsed,
+                trailing: PressableScale(
+                  child: Transform.scale(
+                    scale: 0.82,
+                    child: Switch(
+                      value: settings.sidebarCollapsed,
+                      onChanged: state.setSidebarCollapsed,
+                    ),
                   ),
                 ),
               ),
@@ -94,8 +105,6 @@ class AppearanceSettings extends StatelessWidget {
                 subtitle: '选择系统中已安装的字体',
                 trailing: AppSelect<String>(
                   value: settings.fontFamily,
-                  width: 132,
-                  menuWidth: 210,
                   options: _fonts.entries
                       .map(
                         (entry) => AppSelectOption(
@@ -132,8 +141,6 @@ class AppearanceSettings extends StatelessWidget {
                 subtitle: '切换界面语言，重启后仍会保留',
                 trailing: AppSelect<String>(
                   value: settings.language,
-                  width: 112,
-                  menuWidth: 190,
                   options: [
                     AppSelectOption(value: 'system', label: '跟随系统'),
                     AppSelectOption(value: 'zh', label: '简体中文'),
@@ -194,7 +201,7 @@ class AppearanceSettings extends StatelessWidget {
             ),
           ),
           SizedBox(width: 8),
-          PressableScale(child: trailing),
+          trailing,
         ],
       ),
     );
@@ -209,74 +216,6 @@ class AppearanceSettings extends StatelessWidget {
     if (picked != null) {
       await state.setAccentColor(picked.toARGB32());
     }
-  }
-}
-
-class _ThemeModeSelector extends StatelessWidget {
-  _ThemeModeSelector({required this.state});
-
-  final AppState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final modes = {
-      'system': '跟随系统',
-      'light': '浅色',
-      'dark': '深色',
-    };
-    return Container(
-      padding: EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: AppColors.cardMuted,
-        borderRadius: BorderRadius.circular(11),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: modes.entries.map((entry) {
-          final selected = state.settings.themeMode == entry.key;
-          return Padding(
-            padding: EdgeInsets.only(right: 2),
-            child: PressableScale(
-              pressedScale: 0.96,
-              child: GestureDetector(
-                onTap: () => state.setThemeMode(entry.key),
-                child: AnimatedContainer(
-                  duration: Motion.normal,
-                  curve: Motion.smooth,
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: selected ? AppColors.card : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
-                    boxShadow: selected
-                        ? [
-                            BoxShadow(
-                              color: Color(0x0D000000),
-                              blurRadius: 4,
-                              offset: Offset(0, 1),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: AnimatedDefaultTextStyle(
-                    duration: Motion.normal,
-                    curve: Motion.smooth,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight:
-                          selected ? FontWeight.w600 : FontWeight.w400,
-                      color:
-                          selected ? AppColors.text : AppColors.textSecondary,
-                    ),
-                    child: Text(entry.value),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
   }
 }
 
@@ -399,6 +338,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
   late HSVColor _hsv;
 
   static const List<int> _swatches = [
+    0xFF0078F5,
     0xFF3F6BF3,
     0xFF7C5CFC,
     0xFF1F9D68,

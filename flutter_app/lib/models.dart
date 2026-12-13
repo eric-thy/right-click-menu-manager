@@ -169,7 +169,7 @@ Map<NavSection, SectionSpec> sectionSpecs = {
     label: '设置与备份',
     title: '设置与备份',
     subtitle: '权限、菜单样式、恢复与数据目录',
-    icon: Icons.tune_rounded,
+    icon: Icons.settings_outlined,
     group: '更多',
   ),
   NavSection.about: SectionSpec(

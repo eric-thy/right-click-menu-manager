@@ -104,10 +104,15 @@ class _EntriesPageState extends State<EntriesPage> {
                   onChanged: state.loadFileType,
                 ),
               ],
-              Spacer(),
-              SearchBox(
-                controller: _searchController,
-                onChanged: state.setSearch,
+              SizedBox(width: 10),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: SearchBox(
+                    controller: _searchController,
+                    onChanged: state.setSearch,
+                  ),
+                ),
               ),
             ],
           ),
@@ -646,7 +651,6 @@ class _CustomEntryDialogState extends State<_CustomEntryDialog> {
                         width: double.infinity,
                         child: AppSelect<String>(
                           value: _scope,
-                          menuWidth: 210,
                           options: [
                             AppSelectOption(value: '*', label: '所有文件'),
                             AppSelectOption(value: 'Directory', label: '文件夹'),

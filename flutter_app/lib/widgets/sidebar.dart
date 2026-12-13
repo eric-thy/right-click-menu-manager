@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart' hide Text;
 
 import '../app_state.dart';
@@ -8,6 +6,12 @@ import '../theme.dart';
 import '../translation.dart';
 import 'localized_text.dart';
 import 'motion.dart';
+
+const _rail = 52.0;
+const _wide = 236.0;
+const _inset = 6.0;
+const _slot = _rail - 2 * _inset;
+const _groupHeight = 17.0;
 
 class AppSidebar extends StatelessWidget {
   AppSidebar({
@@ -23,524 +27,349 @@ class AppSidebar extends StatelessWidget {
   final bool collapsed;
   final VoidCallback onToggle;
 
-  static const List<String> _groups = ['概览', '右键位置', '菜单来源', '更多'];
-
-  static const double _expandedWidth = 236;
-  static const double _collapsedWidth = 64;
-  static const double _expandedItem = 35;
-  static const double _collapsedItem = 35;
-  static const double _groupExpanded = 26;
-  static const double _groupCollapsed = 26;
-
-  double get _itemHeight => collapsed ? _collapsedItem : _expandedItem;
-  double get _groupHeight => collapsed ? _groupCollapsed : _groupExpanded;
-
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: Duration(milliseconds: 280),
+    final language = Localizations.localeOf(context).languageCode;
+    final elevated = state.elevated;
+    final permission = elevated ? '管理员权限' : '标准权限';
+    final progress = collapsed ? 0.0 : 1.0;
+    // Keep the counts and nav subtree out of the per-frame animation builder.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: progress, end: progress),
+      duration: const Duration(milliseconds: 280),
       curve: Curves.easeInOutCubic,
-      width: collapsed ? _collapsedWidth : _expandedWidth,
-      decoration: BoxDecoration(
-        color: AppColors.sidebar,
-        border: Border(right: BorderSide(color: AppColors.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        bottom: false,
-        child: Column(
-          children: [
-            SizedBox(height: 8),
-            SizedBox(
-              height: 38,
-              child: Padding(
-                padding: EdgeInsets.only(left: 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: _toggleButton(context),
-                ),
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(10, 2, 10, 10),
-                child: _buildNav(),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(12, 4, 12, 12),
-              child: _PermissionFooter(
-                collapsed: collapsed,
-                dot: _permissionDot(context),
-                card: _permissionCard(context),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _toggleButton(BuildContext context) {
-    return PressableScale(
-      pressedScale: 0.92,
-      child: Tooltip(
-        message: translateForLocale(
-          collapsed ? '展开侧栏' : '收起侧栏',
-          Localizations.localeOf(context).languageCode,
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(9),
-          child: InkWell(
-            onTap: onToggle,
-            borderRadius: BorderRadius.circular(9),
-            hoverColor: AppColors.cardMuted,
-            child: SizedBox(
-              width: 34,
-              height: 30,
-              child: Center(
-                child: AnimatedSwitcher(
-                  duration: Duration(milliseconds: 180),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) {
-                    final curved = CurvedAnimation(
-                      parent: animation,
-                      curve: Curves.easeOutCubic,
-                    );
-                    return FadeTransition(
-                      opacity: curved,
-                      child: ScaleTransition(
-                        scale: Tween<double>(begin: 0.86, end: 1).animate(curved),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: Icon(
-                    collapsed
-                        ? Icons.keyboard_double_arrow_right_rounded
-                        : Icons.keyboard_double_arrow_left_rounded,
-                    key: ValueKey<bool>(collapsed),
-                    size: 17,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ),
+      child: Expanded(child: _navigation(context)),
+      builder: (context, t, navigation) {
+        return Container(
+          width: _rail + (_wide - _rail) * t,
+          color: AppColors.sidebar,
+          foregroundDecoration: BoxDecoration(
+            border: Border(right: BorderSide(color: AppColors.border)),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNav() {
-    final totalHeight = _contentHeight();
-    return SizedBox(
-      height: totalHeight,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Column(
+          padding: const EdgeInsets.symmetric(horizontal: _inset),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final group in _groups) ...[
-                if (collapsed)
-                  SizedBox(height: _groupHeight)
-                else
-                  SizedBox(
-                    height: _groupHeight,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(10, 10, 10, 4),
-                      child: Text(
-                        group,
-                        style: TextStyle(
-                          fontSize: 10,
-                          height: 1.2,
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: 0.5,
-                          color: AppColors.textTertiary,
-                        ),
+              SizedBox(
+                height: 48,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Tooltip(
+                    message: translateForLocale(
+                      collapsed ? '展开侧栏' : '收起侧栏',
+                      language,
+                    ),
+                    child: IconButton(
+                      onPressed: onToggle,
+                      style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        fixedSize: const Size.square(_slot),
+                        padding: EdgeInsets.zero,
+                        foregroundColor: AppColors.textSecondary,
+                      ),
+                      icon: CustomPaint(
+                        key: const ValueKey('sidebar-toggle'),
+                        size: const Size.square(24),
+                        painter: _PanelPainter(t, AppColors.textSecondary),
                       ),
                     ),
                   ),
-                for (final spec in sectionSpecs.values
-                    .where((spec) => spec.group == group))
-                  _NavItem(
-                    spec: spec,
-                    selected: state.section == spec.section,
-                    count: _shouldShowCount(spec.section)
-                        ? state.countFor(spec.section)
-                        : null,
-                    collapsed: collapsed,
-                    itemHeight: _itemHeight,
-                    showUpdateDot: spec.section == NavSection.about &&
-                        state.availableUpdate != null,
-                    onTap: () => onSelect(spec.section),
-                  ),
-              ],
-            ],
-          ),
-          AnimatedPositioned(
-            duration: Duration(milliseconds: 260),
-            curve: Curves.easeOutCubic,
-            left: 2,
-            top: _indicatorTop(),
-            width: 3,
-            height: 18,
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.accent,
-                borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  double _contentHeight() {
-    double height = 0;
-    for (final group in _groups) {
-      height += _groupHeight;
-      final count = sectionSpecs.values
-          .where((spec) => spec.group == group)
-          .length;
-      height += count * (_itemHeight + 1);
-    }
-    return height;
-  }
-
-  double _indicatorTop() {
-    double y = 0;
-    for (final group in _groups) {
-      y += _groupHeight;
-      for (final spec in sectionSpecs.values
-          .where((spec) => spec.group == group)) {
-        if (spec.section == state.section) {
-          return y + (_itemHeight - 18) / 2;
-        }
-        y += _itemHeight + 1;
-      }
-    }
-    return -30;
-  }
-
-  bool _shouldShowCount(NavSection section) {
-    return section != NavSection.dashboard &&
-        section != NavSection.settings &&
-        section != NavSection.about;
-  }
-
-  Widget _permissionDot(BuildContext context) {
-    final elevated = state.elevated;
-    return Tooltip(
-      message: translateForLocale(
-        elevated ? '管理员权限' : '标准权限',
-        Localizations.localeOf(context).languageCode,
-      ),
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: elevated ? AppColors.greenSoft : AppColors.card,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Icon(
-          elevated ? Icons.verified_user_outlined : Icons.shield_outlined,
-          size: 16,
-          color: elevated ? AppColors.green : AppColors.textTertiary,
-        ),
-      ),
-    );
-  }
-
-  Widget _permissionCard(BuildContext context) {
-    final elevated = state.elevated;
-    return Container(
-      padding: EdgeInsets.fromLTRB(11, 9, 11, 9),
-      decoration: BoxDecoration(
-        color: AppColors.card.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            elevated ? Icons.verified_user_outlined : Icons.shield_outlined,
-            size: 17,
-            color: elevated ? AppColors.green : AppColors.textTertiary,
-          ),
-          SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  elevated ? '管理员权限' : '标准权限',
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.text,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  elevated ? '系统级项目可修改' : '系统项目需提升权限',
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    color: AppColors.textTertiary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(
-            Icons.circle,
-            size: 6,
-            color: AppColors.textTertiary,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PermissionFooter extends StatefulWidget {
-  _PermissionFooter({
-    required this.collapsed,
-    required this.dot,
-    required this.card,
-  });
-
-  final bool collapsed;
-  final Widget dot;
-  final Widget card;
-
-  @override
-  State<_PermissionFooter> createState() => _PermissionFooterState();
-}
-
-class _PermissionFooterState extends State<_PermissionFooter> {
-  late bool _showCard;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _showCard = !widget.collapsed;
-  }
-
-  @override
-  void didUpdateWidget(covariant _PermissionFooter oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.collapsed == oldWidget.collapsed) return;
-    if (widget.collapsed) {
-      _timer?.cancel();
-      if (_showCard) setState(() => _showCard = false);
-      return;
-    }
-    _timer?.cancel();
-    _timer = Timer(Duration(milliseconds: 300), () {
-      if (mounted && !widget.collapsed) {
-        setState(() => _showCard = true);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 52,
-      child: AnimatedSwitcher(
-        duration: Duration(milliseconds: 180),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        layoutBuilder: (currentChild, previousChildren) {
-          return Stack(
-            alignment: Alignment.centerLeft,
-            children: [
-              ...previousChildren,
-              if (currentChild != null) currentChild,
-            ],
-          );
-        },
-        transitionBuilder: (child, animation) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          );
-          return FadeTransition(
-            opacity: curved,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
-              child: child,
-            ),
-          );
-        },
-        child: _showCard
-            ? SizedBox(
-                key: ValueKey<String>('permission-card'),
-                width: double.infinity,
-                child: widget.card,
-              )
-            : Align(
-                key: ValueKey<String>('permission-dot'),
-                alignment: Alignment.centerLeft,
-                child: widget.dot,
-              ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  _NavItem({
-    required this.spec,
-    required this.selected,
-    required this.count,
-    required this.collapsed,
-    required this.itemHeight,
-    required this.showUpdateDot,
-    required this.onTap,
-  });
-
-  final SectionSpec spec;
-  final bool selected;
-  final int? count;
-  final bool collapsed;
-  final double itemHeight;
-  final bool showUpdateDot;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = selected ? AppColors.text : AppColors.textSecondary;
-    final content = Padding(
-      padding: EdgeInsets.only(bottom: 1),
-      child: SizedBox(
-        height: itemHeight,
-        child: PressableScale(
-          pressedScale: 0.96,
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(9),
-              hoverColor: AppColors.cardMuted,
-              child: AnimatedContainer(
-                duration: Duration(milliseconds: 190),
-                curve: Curves.easeOutCubic,
-                padding: EdgeInsets.symmetric(horizontal: 9),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? AppColors.sidebarSelected
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Icon(
-                          spec.icon,
-                          size: 17,
-                          color: foreground,
+              navigation!,
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 6),
+                child: Tooltip(
+                  message: collapsed
+                      ? translateForLocale(permission, language)
+                      : '',
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.card.withValues(alpha: 0.72),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: SizedBox(
+                      height: 42,
+                      child: _RailRow(
+                        icon: Icon(
+                          elevated
+                              ? Icons.verified_user_outlined
+                              : Icons.shield_outlined,
+                          size: 19,
+                          color: elevated
+                              ? AppColors.green
+                              : AppColors.textSecondary,
                         ),
-                        if (showUpdateDot)
-                          Positioned(
-                            right: -3,
-                            top: -2,
-                            child: Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: AppColors.accent,
-                                shape: BoxShape.circle,
+                        label: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              permission,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                height: 1.2,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.text,
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                    SizedBox(width: 9),
-                    Expanded(
-                      child: AnimatedOpacity(
-                        duration: Duration(milliseconds: 190),
-                        curve: Curves.easeOutCubic,
-                        opacity: collapsed ? 0 : 1,
-                        child: AnimatedDefaultTextStyle(
-                          duration: Duration(milliseconds: 190),
-                          curve: Curves.easeOutCubic,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            height: 1.2,
-                            fontWeight:
-                                selected ? FontWeight.w600 : FontWeight.w400,
-                            color: foreground,
-                          ),
-                          child: Text(
-                            spec.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                            Text(
+                              elevated ? '系统级项目可修改' : '系统项目需提升权限',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10,
+                                height: 1.25,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    if (!collapsed && count != null)
-                      Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? AppColors.card.withValues(alpha: 0.7)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: Text(
-                          '$count',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w400,
-                            color: selected
-                                ? AppColors.textSecondary
-                                : AppColors.textTertiary,
-                          ),
-                        ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _navigation(BuildContext context) {
+    final specs = sectionSpecs.values;
+    final language = Localizations.localeOf(context).languageCode;
+    final groups = specs.map((spec) => spec.group).toSet();
+    final counts = {
+      for (final spec in specs)
+        if (spec.isEntryPage) spec.section: state.countFor(spec.section),
+    };
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final step =
+            ((bounds.maxHeight - _groupHeight * groups.length) / specs.length)
+                .clamp(34.0, 44.0);
+        final rows = <Widget>[];
+        double y = 0;
+        double indicator = 0;
+        for (final group in groups) {
+          rows.add(
+            SizedBox(
+              height: _groupHeight,
+              child: _Reveal(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 11),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      group,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        height: 1.1,
+                        color: AppColors.textTertiary,
                       ),
-                  ],
+                    ),
+                  ),
                 ),
               ),
             ),
+          );
+          y += _groupHeight;
+          for (final spec in specs.where((s) => s.group == group)) {
+            final selected = state.section == spec.section;
+            if (selected) indicator = y + step / 2 - 8;
+            final count = counts[spec.section];
+            final color = selected ? AppColors.text : AppColors.textSecondary;
+            final title = translateForLocale(spec.label, language);
+            rows.add(
+              SizedBox(
+                height: step,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 1),
+                  child: Semantics(
+                    selected: selected,
+                    label: collapsed ? title : null,
+                    child: Tooltip(
+                      message: collapsed ? title : '',
+                      excludeFromSemantics: true,
+                      child: Material(
+                        animationDuration: Motion.normal,
+                        color: selected
+                            ? AppColors.sidebarSelected
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(11),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(11),
+                          onTap: () => onSelect(spec.section),
+                          child: _RailRow(
+                            icon: Badge(
+                              isLabelVisible:
+                                  spec.section == NavSection.about &&
+                                  state.availableUpdate != null,
+                              backgroundColor: AppColors.accent,
+                              child: Icon(spec.icon, color: color, size: 20),
+                            ),
+                            label: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    spec.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: color,
+                                      fontWeight: selected
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                                if (count != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      left: 5,
+                                      right: 12,
+                                    ),
+                                    child: Text(
+                                      '$count',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            y += step;
+          }
+        }
+        return SingleChildScrollView(
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: rows,
+              ),
+              AnimatedPositioned(
+                duration: Motion.normal,
+                curve: Motion.smooth,
+                top: indicator,
+                left: 0,
+                width: 3,
+                height: 16,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.accent,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ),
+        );
+      },
     );
-    return collapsed
-        ? Tooltip(
-            message: translateForLocale(
-              spec.label,
-              Localizations.localeOf(context).languageCode,
-            ),
-            child: content,
-          )
-        : content;
   }
+}
+
+// The icon always occupies exactly the same slot, including mid-transition.
+class _RailRow extends StatelessWidget {
+  const _RailRow({required this.icon, required this.label});
+  final Widget icon;
+  final Widget label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      SizedBox(
+        width: _slot,
+        child: Center(child: icon),
+      ),
+      Expanded(
+        child: _Reveal(leading: _slot, child: label),
+      ),
+    ],
+  );
+}
+
+class _Reveal extends StatelessWidget {
+  const _Reveal({this.leading = 0, required this.child});
+  final double leading;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // Lay out labels at their final width so counts and long translations
+    // never wrap or reflow as the rail narrows.
+    final full = _wide - 2 * _inset - leading;
+    return LayoutBuilder(
+      builder: (_, constraints) {
+        final t = 1 - (full - constraints.maxWidth) / (_wide - _rail);
+        if (t <= 0.4) return const SizedBox.shrink();
+        return ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.centerLeft,
+            minWidth: full,
+            maxWidth: full,
+            child: Opacity(
+              opacity: ((t - 0.4) / 0.6).clamp(0.0, 1.0),
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PanelPainter extends CustomPainter {
+  const _PanelPainter(this.progress, this.color);
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTRB(3, 4.5, 21, 19.5),
+        const Radius.circular(3.4),
+      ),
+      stroke,
+    );
+    final divider = 8.4 + 3.4 * progress;
+    canvas.drawLine(Offset(divider, 5), Offset(divider, 19), stroke);
+    stroke.style = PaintingStyle.fill;
+    for (final y in [8.8, 11.5, 14.2]) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(4.8, y - .9, 1.8 + 3.4 * progress, 1.8),
+          const Radius.circular(.9),
+        ),
+        stroke,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PanelPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }

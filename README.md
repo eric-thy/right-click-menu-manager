@@ -3,13 +3,13 @@
 A reversible Windows 11 context-menu manager with a Flutter UI.
 
 The app inventories the Explorer context menu from registry and Appx sources, then lets you
-enable or disable each entry with a reversible switch. Version **1.1.0** is available now.
+enable or disable each entry with a reversible switch. Version **1.2.0** is available now.
 
-[Download for Windows x64](https://github.com/eric-thy/right-click-menu-manager/releases/download/v1.1.0/RightClickMenuManager-1.1.0-x64.zip) ·
-[Download for Windows ARM64](https://github.com/eric-thy/right-click-menu-manager/releases/download/v1.1.0/RightClickMenuManager-1.1.0-arm64.zip) ·
-[Release notes](https://github.com/eric-thy/right-click-menu-manager/releases/tag/v1.1.0)
+[Download for Windows x64](https://github.com/eric-thy/right-click-menu-manager/releases/download/v1.2.0/RightClickMenuManager-1.2.0-x64-Setup.exe) ·
+[Download for Windows ARM64](https://github.com/eric-thy/right-click-menu-manager/releases/download/v1.2.0/RightClickMenuManager-1.2.0-arm64-Setup.exe) ·
+[Release notes](https://github.com/eric-thy/right-click-menu-manager/releases/tag/v1.2.0)
 
-![RightClickMenuManager 1.1.0](docs/screenshot-1.1.0.png)
+![RightClickMenuManager 1.2.0](docs/screenshot-1.2.0.png)
 
 ## Highlights
 
@@ -25,14 +25,18 @@ enable or disable each entry with a reversible switch. Version **1.1.0** is avai
 
 ## Install
 
-Download the archive for your architecture and extract it. The app is portable and does not
-require installation.
+Run the Setup executable for your processor. Choose an installation folder and optionally
+add a desktop shortcut. The Start menu entry opens the installed app. Setup and the app
+request administrator access through Windows UAC. Use a protected folder such as the
+default Program Files location.
 
-- **Windows x64**: `RightClickMenuManager-1.1.0-x64.zip`
-- **Windows ARM64**: `RightClickMenuManager-1.1.0-arm64.zip`
+Close the previous portable version before installation. Use the same Windows account
+to access existing history. If Windows prompts for a different administrator account,
+the app operates on that account's profile.
 
-System-level context-menu items require administrator rights. Every change made by the app is
-journaled and can be undone.
+Remove the app from **Settings → Apps → Installed apps**. Uninstalling preserves your
+settings, journal, backups and menu changes. To reverse changes, use **Restore all**
+before uninstalling.
 
 ## How disabling works
 
@@ -56,15 +60,17 @@ flutter pub get
 flutter build windows --release
 ```
 
-Outputs:
+To create Setup, install Inno Setup 6.7 and use PowerShell 7 from the repository root.
+The packaging script checks the version, architecture and UAC manifest and downloads
+a pinned Simplified Chinese translation from the Inno Setup project.
 
-```text
-build\windows\x64\runner\Release\right_click_menu_manager.exe
-build\windows\arm64\runner\Release\right_click_menu_manager.exe
+```powershell
+./installer/build.ps1 -Arch x64
 ```
 
-The ARM64 build must be produced on a native Windows ARM64 host. The
-`.github/workflows/flutter.yml` workflow builds both architectures on GitHub Actions.
+Use a native Windows ARM64 host for the ARM64 build. GitHub Actions tests both
+installers in a custom folder, including upgrade and removal. Only version tags can
+publish release assets.
 
 ## Architecture
 
@@ -72,17 +78,13 @@ The ARM64 build must be produced on a native Windows ARM64 host. The
 - `flutter_app/assets/backend/cmm_helper.exe` is a headless C# helper compiled from
   `flutter_app/backend/` that performs registry/Appx scanning, COM title resolution, and
   reversible changes. It is installed next to the app and called through JSON files.
-- The original C#/WPF implementation is retained in the repository history and in the
-  repository history; `flutter_app/backend/` contains the shared scanning and management logic.
+- The installed app always uses the helper next to the runner.
 
 ## Code signing
 
-Version 1.1.0 is an **unsigned** build. Windows SmartScreen may show an "unrecognized app"
-prompt. The SignPath Foundation free code-signing application is still being prepared.
-
-Free code signing is provided by [SignPath.io](https://signpath.io), certificate by
-[SignPath Foundation](https://signpath.org). The full policy is in
-[`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md).
+Version 1.2.0 is **unsigned**. Windows may display SmartScreen and unknown-publisher
+warnings. Compare the download with the SHA-256 digest on the release page. See the
+[code signing policy](CODE_SIGNING_POLICY.md).
 
 ## Privacy and security
 

@@ -50,10 +50,10 @@ class _AppTitleBarState extends State<AppTitleBar> with WindowListener {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 40,
+      height: 34,
       decoration: BoxDecoration(
-        color: AppColors.background,
-        border: Border(bottom: BorderSide(color: AppColors.cardMuted)),
+        color: AppColors.sidebar,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
@@ -135,7 +135,7 @@ class _CaptionButtonState extends State<_CaptionButton> {
           child: AnimatedContainer(
             duration: Duration(milliseconds: 120),
             width: 46,
-            height: 40,
+            height: 34,
             color: _hover
                 ? (widget.danger
                     ? Color(0xFFE81123)

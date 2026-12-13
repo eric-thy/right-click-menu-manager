@@ -1,6 +1,6 @@
 String appName = '右键菜单管理器';
-String appVersion = '1.1.0';
-int appBuild = 101;
+String appVersion = '1.2.0';
+int appBuild = 120;
 String appLicense = 'MIT';
 
 String repoOwner = 'eric-thy';

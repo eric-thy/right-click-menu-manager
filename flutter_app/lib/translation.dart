@@ -197,8 +197,11 @@ const Map<String, String> _english = {
   '启动时在后台检查 GitHub 发布页':
       'Check the GitHub releases page in the background at startup',
   '更新渠道': 'Update channel',
+  '找不到扫描组件，请重新安装右键菜单管理器。':
+      'Scanner missing. Please reinstall RightClickMenuManager.',
   '正式版': 'Stable',
-  '正式版只包含稳定发布': 'Stable channel only includes stable releases',
+  '仅检查正式发布的稳定版本': 'Check for stable releases only',
+  '检查预览版本，提前体验新功能': 'Check for preview builds to try new features early',
   '预览版': 'Preview',
   '发现新版本': 'Update available',
   '打开发布页': 'Open release page',
@@ -207,8 +210,8 @@ const Map<String, String> _english = {
   '问题反馈': 'Report an issue',
   '提交 issue 或功能建议': 'Submit an issue or feature request',
   '代码签名策略': 'Code signing policy',
-  'SignPath Foundation 开源签名':
-      'SignPath Foundation open-source signing',
+  '本版本尚未进行数字签名':
+      'This version is unsigned',
   '隐私政策': 'Privacy policy',
   '本地运行，不收集个人数据':
       'Runs locally; no personal data is collected',

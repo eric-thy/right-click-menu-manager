@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   static bool _dark = false;
-  static Color _accent = const Color(0xFF3F6BF3);
+  static Color _accent = const Color(0xFF0078F5);
 
   static void configure({required bool dark, required Color accent}) {
     _dark = dark;
@@ -10,30 +10,30 @@ class AppColors {
   }
 
   static Color get background =>
-      _dark ? const Color(0xFF101114) : const Color(0xFFF2F3F5);
+      _dark ? const Color(0xFF101114) : const Color(0xFFF0EFF2);
   static Color get sidebar =>
-      _dark ? const Color(0xFF141619) : const Color(0xFFEDEFF2);
+      _dark ? const Color(0xFF141619) : const Color(0xFFE6E5E9);
   static Color get sidebarSelected =>
-      _dark ? const Color(0xFF292C33) : const Color(0xFFE1E4E9);
+      _dark ? const Color(0xFF292C33) : const Color(0xFFD6D5DB);
   static Color get card =>
       _dark ? const Color(0xFF1A1C20) : const Color(0xFFFFFFFF);
   static Color get cardMuted =>
-      _dark ? const Color(0xFF202227) : const Color(0xFFF7F8FA);
+      _dark ? const Color(0xFF202227) : const Color(0xFFF1F0F3);
   static Color get border =>
-      _dark ? const Color(0xFF2D3037) : const Color(0xFFE5E7EB);
+      _dark ? const Color(0xFF2D3037) : const Color(0xFFDCDBE1);
   static Color get text =>
-      _dark ? const Color(0xFFF3F4F6) : const Color(0xFF1D1F23);
+      _dark ? const Color(0xFFF3F4F6) : const Color(0xFF191C23);
   static Color get textSecondary =>
-      _dark ? const Color(0xFFA8AEB8) : const Color(0xFF6F747C);
+      _dark ? const Color(0xFFA8AEB8) : const Color(0xFF474D5E);
   static Color get textTertiary =>
-      _dark ? const Color(0xFF777E89) : const Color(0xFF9AA0A8);
+      _dark ? const Color(0xFF959CA9) : const Color(0xFF686E7D);
   static Color get accent => _accent;
   static Color get accentSoft => Color.alphaBlend(
         _accent.withValues(alpha: _dark ? 0.22 : 0.10),
         _dark ? card : Colors.white,
       );
   static Color get green =>
-      _dark ? const Color(0xFF4BC58D) : const Color(0xFF1F9D68);
+      _dark ? const Color(0xFF4BC58D) : const Color(0xFF12845A);
   static Color get greenSoft => Color.alphaBlend(
         green.withValues(alpha: _dark ? 0.16 : 0.10),
         _dark ? card : Colors.white,
@@ -78,7 +78,9 @@ class AppTheme {
     final scheme = ColorScheme(
       brightness: brightness,
       primary: AppColors.accent,
-      onPrimary: Colors.white,
+      onPrimary: ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
+          ? Colors.white
+          : Colors.black87,
       primaryContainer: AppColors.accentSoft,
       onPrimaryContainer: AppColors.accent,
       secondary: AppColors.purple,
@@ -103,12 +105,6 @@ class AppTheme {
     );
 
     final textTheme = base.textTheme
-        .apply(
-          fontFamily: fontFamily,
-          fontFamilyFallback: _fallback,
-          bodyColor: AppColors.text,
-          displayColor: AppColors.text,
-        )
         .copyWith(
           displaySmall: TextStyle(
             fontSize: 29,
@@ -117,7 +113,7 @@ class AppTheme {
             letterSpacing: -0.7,
           ),
           headlineSmall: TextStyle(
-            fontSize: 23,
+            fontSize: 25,
             height: 1.2,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.4,
@@ -157,6 +153,8 @@ class AppTheme {
           ),
         )
         .apply(
+          fontFamily: fontFamily,
+          fontFamilyFallback: _fallback,
           bodyColor: AppColors.text,
           displayColor: AppColors.text,
         );
@@ -210,7 +208,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.accent,
-          foregroundColor: Colors.white,
+          foregroundColor: scheme.onPrimary,
           elevation: 0,
           padding: EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           textStyle: TextStyle(
@@ -306,9 +304,14 @@ class AppTheme {
       border: border ? Border.all(color: AppColors.border) : null,
       boxShadow: [
         BoxShadow(
-          color: Color(0x07000000),
-          blurRadius: 18,
-          offset: Offset(0, 5),
+          color: AppColors._dark ? const Color(0x31000000) : const Color(0x100E1424),
+          blurRadius: 16,
+          offset: Offset(0, 6),
+        ),
+        BoxShadow(
+          color: const Color(0x080F172A),
+          blurRadius: 3,
+          offset: Offset(0, 1),
         ),
       ],
     );

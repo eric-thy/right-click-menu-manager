@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.ericthy" "\0"
-            VALUE "FileDescription", "right_click_menu_manager" "\0"
+            VALUE "CompanyName", "eric-thy" "\0"
+            VALUE "FileDescription", "RightClickMenuManager" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "right_click_menu_manager" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.ericthy. All rights reserved." "\0"
+            VALUE "InternalName", "RightClickMenuManager" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 eric-thy. All rights reserved." "\0"
             VALUE "OriginalFilename", "right_click_menu_manager.exe" "\0"
-            VALUE "ProductName", "right_click_menu_manager" "\0"
+            VALUE "ProductName", "RightClickMenuManager" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

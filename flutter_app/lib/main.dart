@@ -26,7 +26,7 @@ Future<void> main() async {
         size: Size(1280, 820),
         minimumSize: Size(1080, 700),
         center: true,
-        backgroundColor: Color(0xFFF2F3F5),
+        backgroundColor: Color(0xFFF0EFF2),
         titleBarStyle: TitleBarStyle.hidden,
         title: '右键菜单管理器',
       );

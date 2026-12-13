@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
-
 import 'models.dart';
 
 class BackendException implements Exception {
@@ -66,108 +64,17 @@ class BackendService {
 
   BackendService._();
 
-  static String _assetPath = 'assets/backend/cmm_helper.exe';
-  String? _helperPath;
-  Directory? _workDir;
-  bool _bundledHelper = false;
-
-  Future<void> ensureReady() async {
-    if (_helperPath != null && File(_helperPath!).existsSync()) return;
-
-    // The Windows CMake install copies the bridge next to the executable. This
-    // is the normal path and avoids writing executables into AppData.
-    final exeDir = File(Platform.resolvedExecutable).parent;
-    final bundled = File(
-      '${exeDir.path}${Platform.pathSeparator}cmm_helper.exe',
-    );
-    if (await bundled.exists()) {
-      _helperPath = bundled.path;
-      _workDir = exeDir;
-      _bundledHelper = true;
-      return;
-    }
-
-    final bytes = await rootBundle.load(_assetPath);
-    final data = bytes.buffer.asUint8List();
-
-    final candidates = <Directory>[];
-    final localAppData = Platform.environment['LOCALAPPDATA'];
-    if (localAppData != null && localAppData.isNotEmpty) {
-      candidates.add(Directory(
-        '$localAppData${Platform.pathSeparator}RightClickMenuManagerData'
-        '${Platform.pathSeparator}backend',
-      ));
-    }
-    final temp = Platform.environment['TEMP'] ??
-        Platform.environment['TMP'] ??
-        Directory.systemTemp.path;
-    candidates.add(Directory(
-      '$temp${Platform.pathSeparator}RightClickMenuManagerData'
-      '${Platform.pathSeparator}backend',
-    ));
-
-    Object? lastError;
-    for (final dir in candidates) {
-      try {
-        await dir.create(recursive: true);
-        final file = File('${dir.path}${Platform.pathSeparator}cmm_helper.exe');
-        await file.writeAsBytes(data, flush: true);
-        _helperPath = file.path;
-        _workDir = dir;
-        return;
-      } catch (error) {
-        lastError = error;
-      }
-    }
-    throw BackendException('无法释放本地扫描组件：$lastError');
-  }
-
+  // The installer and CMake deploy the bridge beside the runner. Never
+  // extract or start another copy from a user-writable fallback directory.
   Future<BackendResult> _invoke(
     String command, {
     Map<String, String> options = const <String, String>{},
   }) async {
-    await ensureReady();
-    try {
-      return await _invokeAt(_helperPath!, _workDir!, command, options);
-    } catch (error) {
-      // A development build may not have the bridge beside the executable.
-      // Fall back to extracting it, but never mask a failure of the shipped
-      // bridge with a second, restricted path.
-      if (_bundledHelper) {
-        throw BackendException(
-          error is BackendException ? error.message : '无法启动扫描组件：$error',
-        );
-      }
-      final temp = Platform.environment['TEMP'] ??
-          Platform.environment['TMP'] ??
-          Directory.systemTemp.path;
-      final fallback = Directory(
-        '$temp${Platform.pathSeparator}RightClickMenuManagerData'
-        '${Platform.pathSeparator}backend',
-      );
-      if (fallback.path == _workDir?.path) rethrow;
-      try {
-        await fallback.create(recursive: true);
-        final asset = await rootBundle.load(_assetPath);
-        final file = File('${fallback.path}${Platform.pathSeparator}cmm_helper.exe');
-        await file.writeAsBytes(asset.buffer.asUint8List(), flush: true);
-        _helperPath = file.path;
-        _workDir = fallback;
-        return await _invokeAt(_helperPath!, _workDir!, command, options);
-      } catch (_) {
-        throw BackendException(
-          error is BackendException ? error.message : '无法启动扫描组件：$error',
-        );
-      }
+    final dir = File(Platform.resolvedExecutable).parent;
+    final helperPath = '${dir.path}${Platform.pathSeparator}cmm_helper.exe';
+    if (!await File(helperPath).exists()) {
+      throw BackendException('找不到扫描组件，请重新安装右键菜单管理器。');
     }
-  }
-
-  Future<BackendResult> _invokeAt(
-    String helperPath,
-    Directory dir,
-    String command,
-    Map<String, String> options,
-  ) async {
     final output = File(
       '${dir.path}${Platform.pathSeparator}response_'
       '${DateTime.now().microsecondsSinceEpoch}.json',
