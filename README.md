@@ -13,7 +13,7 @@ enable or disable each entry with a reversible switch. Version **1.2.0** is avai
 
 ## Highlights
 
-- FlClash-inspired frameless window with a collapsible sidebar and sliding accent indicator
+- Frameless window with a collapsible sidebar and sliding accent indicator
 - Unified custom dropdowns, press animations, and page transitions
 - Searchable file-type picker with a fixed-height, scrollable panel
 - Theme: follow system / light / dark, with color presets and an HSV palette picker

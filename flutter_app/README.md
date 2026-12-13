@@ -1,7 +1,6 @@
 # RightClickMenuManager - Flutter application
 
-Windows 11 context-menu manager UI, built with Flutter and a FlClash-inspired Material 3
-card layout. Version **1.1.4** (build **114**).
+A Windows 11 context-menu manager built with Flutter and Material 3. Version **1.1.4** (build **114**).
 
 This directory contains the application source, Flutter assets, and the headless C# helper
 sources. The public release is described in the repository
